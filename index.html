@@ -1,10 +1,208 @@
 <!doctype html>
-<html lang="fr">
+<html lang="ro">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Taxedrum</title>
+  <meta name="description" content="Taxedrum — lasă-ne datele tale și te contactăm.">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff;
+      --fg: #141414;
+      --muted: #5a5a5a;
+      --border: #d6d6d6;
+      --accent: #1a4d7a;
+      --accent-fg: #ffffff;
+      --error: #a4262c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141414;
+        --fg: #eaeaea;
+        --muted: #a3a3a3;
+        --border: #383838;
+        --accent: #7fb2e5;
+        --accent-fg: #10202f;
+        --error: #f08a8f;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 400 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    .wrap { max-width: 40rem; margin: 0 auto; padding: 1.25rem 1.25rem 3rem; }
+    header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-size: 1.15rem; font-weight: 600; letter-spacing: 0.01em; }
+    header a { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
+    header a:hover { color: var(--fg); }
+    main { padding-top: 2.5rem; }
+    h1 { font-size: 1.9rem; line-height: 1.2; font-weight: 600; margin: 0 0 0.75rem; }
+    h2 { font-size: 1.15rem; font-weight: 600; margin: 2.5rem 0 0.75rem; }
+    p { margin: 0 0 1rem; }
+    .lead { color: var(--muted); margin-bottom: 2rem; }
+    ul.offer { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+    ul.offer li {
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    ul.offer strong { display: block; font-weight: 600; margin-bottom: 0.15rem; }
+    ul.offer span { color: var(--muted); font-size: 0.95rem; }
+    form { display: grid; gap: 1.1rem; margin-top: 1rem; }
+    .field { display: grid; gap: 0.35rem; }
+    label { font-size: 0.95rem; }
+    .opt { color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 16px;
+      color: var(--fg);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.6rem 0.7rem;
+    }
+    textarea { min-height: 6.5rem; resize: vertical; }
+    input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+    .check { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; align-items: start; }
+    .check input { width: 1.1rem; height: 1.1rem; margin-top: 0.2rem; }
+    .check label { color: var(--muted); font-size: 0.92rem; }
+    button {
+      justify-self: start;
+      font: inherit;
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--accent-fg);
+      background: var(--accent);
+      border: 0;
+      border-radius: 5px;
+      padding: 0.7rem 1.5rem;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.9; }
+    button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+    .error {
+      border: 1px solid var(--error);
+      color: var(--error);
+      border-radius: 5px;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.95rem;
+    }
+    .hp {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    footer p { margin: 0 0 0.4rem; }
+  </style>
 </head>
 <body>
-  <p>Salut tata!</p>
+  <div class="wrap">
+    <header>
+      <span class="brand">Taxedrum</span>
+      <a href="tel:+40">[telefon]</a>
+    </header>
+
+    <main>
+      <h1>Solicită o ofertă</h1>
+      <p class="lead">Completează formularul și te contactăm în cel mai scurt timp.</p>
+
+      <h2>Ce putem face pentru tine</h2>
+      <ul class="offer">
+        <li><strong>[Ofertă 1]</strong><span>[descriere scurtă]</span></li>
+        <li><strong>[Ofertă 2]</strong><span>[descriere scurtă]</span></li>
+        <li><strong>[Ofertă 3]</strong><span>[descriere scurtă]</span></li>
+      </ul>
+
+      <h2 id="contact">Contact</h2>
+      <p id="eroare" class="error" hidden></p>
+
+      <form action="/api/lead" method="post">
+        <div class="field">
+          <label for="name">Nume <span class="opt">(opțional)</span></label>
+          <input id="name" name="name" type="text" autocomplete="name" maxlength="100">
+        </div>
+
+        <div class="field">
+          <label for="phone">Telefon <span class="opt">(telefon sau email)</span></label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" inputmode="tel">
+        </div>
+
+        <div class="field">
+          <label for="email">Email <span class="opt">(telefon sau email)</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" maxlength="200" inputmode="email">
+        </div>
+
+        <div class="field">
+          <label for="availability">Când te putem contacta? <span class="opt">(opțional)</span></label>
+          <select id="availability" name="availability">
+            <option value="">Oricând</option>
+            <option value="Dimineață">Dimineață</option>
+            <option value="La prânz">La prânz</option>
+            <option value="După-amiază">După-amiază</option>
+            <option value="Seara">Seara</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="message">Mesaj <span class="opt">(opțional)</span></label>
+          <textarea id="message" name="message" maxlength="1000"></textarea>
+        </div>
+
+        <div class="check">
+          <input id="consent" name="consent" type="checkbox" value="1" required>
+          <label for="consent">Sunt de acord să fiu contactat cu privire la solicitarea mea.</label>
+        </div>
+
+        <div class="hp" aria-hidden="true">
+          <label for="website">Site</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <button type="submit">Trimite</button>
+      </form>
+    </main>
+
+    <footer>
+      <p>Taxedrum</p>
+      <p>Politica de confidențialitate: [de completat]</p>
+    </footer>
+  </div>
+
+  <script>
+    var err = new URLSearchParams(location.search).get("eroare");
+    if (err) {
+      var el = document.getElementById("eroare");
+      el.textContent = err === "2"
+        ? "Nu am putut salva datele. Încearcă din nou sau sună-ne."
+        : "Completează un telefon sau un email și bifează acordul.";
+      el.hidden = false;
+    }
+  </script>
 </body>
 </html>

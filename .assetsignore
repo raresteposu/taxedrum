@@ -15,3 +15,4 @@ AGENTS.md
 wrangler.jsonc
 .gitignore
 worker.js
+sheet
