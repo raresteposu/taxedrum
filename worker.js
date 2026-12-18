@@ -55,7 +55,7 @@ async function handleLead(request, env) {
 
   // Honeypot filled -> pretend success, drop data.
   if (field("website", 100)) {
-    return redirect303(base, "/merci.html");
+    return redirect303(base, "/merci");
   }
 
   const lead = {
@@ -96,5 +96,5 @@ async function handleLead(request, env) {
     return fail(2);
   }
 
-  return redirect303(base, "/merci.html");
+  return redirect303(base, "/merci");
 }
