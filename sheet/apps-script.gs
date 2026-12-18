@@ -38,10 +38,19 @@ function setup() {
   sheet.getRange("F:F").setWrap(true);
 }
 
-// Clears everything below the last lead row so junk values at the bottom are gone.
+// Moves all leads to a compact block right under the header and clears the rest.
 function cleanup(sheet) {
-  const last = lastDataRow(sheet);
   const max = sheet.getMaxRows();
+  if (max < 2) return 1;
+  const values = sheet.getRange(2, 1, max - 1, HEADERS.length).getValues();
+  const data = values.filter((row) => row.some((v) => v !== "" && v !== false));
+  const last = 1 + data.length;
+
+  if (data.length) {
+    sheet.getRange(2, 1, data.length, HEADERS.length).setValues(data);
+    sheet.getRange(2, CALLED_COL, data.length, 1).insertCheckboxes();
+    sheet.getRange(2, ARCHIVED_COL, data.length, 1).insertCheckboxes();
+  }
   if (max > last) {
     const range = sheet.getRange(last + 1, 1, max - last, HEADERS.length);
     range.clearContent();
