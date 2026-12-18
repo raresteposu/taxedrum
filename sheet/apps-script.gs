@@ -45,6 +45,37 @@ function setup() {
   sheet.getRange("F:F").setWrap(true);
 }
 
+function doGet(e) {
+  try {
+    const token = PropertiesService.getScriptProperties().getProperty("TOKEN");
+    const given = e && e.parameter ? e.parameter.token : "";
+    if (!token || given !== token) {
+      return json({ ok: false, error: "unauthorized" });
+    }
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) return json({ ok: false, error: "no bound spreadsheet" });
+    const sheet = ss.getSheetByName(SHEET_NAME);
+    const out = { ok: true, url: ss.getUrl(), sheets: ss.getSheets().map((s) => s.getName()) };
+    if (!sheet) return json({ ...out, sheet: null });
+    const lastRow = sheet.getLastRow();
+    const start = Math.max(1, lastRow - 14);
+    const rows = lastRow > 0
+      ? sheet.getRange(start, 1, lastRow - start + 1, HEADERS.length).getValues()
+      : [];
+    return json({
+      ...out,
+      sheet: SHEET_NAME,
+      lastRow,
+      nextRow: nextRow(sheet),
+      maxRows: sheet.getMaxRows(),
+      rowsStart: start,
+      rows,
+    });
+  } catch (err) {
+    return json({ ok: false, error: String(err) });
+  }
+}
+
 function doPost(e) {
   try {
     const token = PropertiesService.getScriptProperties().getProperty("TOKEN");
@@ -80,10 +111,11 @@ function doPost(e) {
       sheet.getRange(row, STATUS_COL).setDataValidation(statusRule());
       sheet.getRange(row, CALLED_COL).insertCheckboxes();
       sheet.getRange(row, ARCHIVED_COL).insertCheckboxes();
+      lock.releaseLock();
+      return json({ ok: true, row, url: SpreadsheetApp.getActiveSpreadsheet().getUrl() });
     } finally {
       lock.releaseLock();
     }
-    return json({ ok: true });
   } catch (err) {
     return json({ ok: false, error: String(err) });
   }
