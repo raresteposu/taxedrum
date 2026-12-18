@@ -4,7 +4,6 @@ const HEADERS = [
   "Mesaj", "Sursă", "Statut", "Apelat", "Note", "Arhivat",
 ];
 const STATUSES = ["Nou", "Fără răspuns", "De sunat din nou", "Interesat", "Neinteresat", "Client"];
-const LAST_ROW = 2000;
 const STATUS_COL = 8;
 const CALLED_COL = 9;
 const ARCHIVED_COL = 11;
@@ -20,15 +19,9 @@ function setup() {
   sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold");
   sheet.setFrozenRows(1);
 
-  sheet.getRange(2, STATUS_COL, LAST_ROW, 1).setDataValidation(statusRule());
-
-  // Clear FALSE checkboxes that older versions wrote on empty rows.
-  const last = nextRow(sheet) - 1;
-  if (last < LAST_ROW) {
-    sheet.getRange(last + 1, CALLED_COL, LAST_ROW - last, 1).clearContent()
-      .setDataValidation(null);
-    sheet.getRange(last + 1, ARCHIVED_COL, LAST_ROW - last, 1).clearContent()
-      .setDataValidation(null);
+  const last = cleanup(sheet);
+  if (last > 1) {
+    sheet.getRange(2, STATUS_COL, last - 1, 1).setDataValidation(statusRule());
   }
 
   sheet.setColumnWidth(1, 140);
@@ -43,6 +36,18 @@ function setup() {
   sheet.setColumnWidth(10, 260);
   sheet.setColumnWidth(11, 90);
   sheet.getRange("F:F").setWrap(true);
+}
+
+// Clears everything below the last lead row so junk values at the bottom are gone.
+function cleanup(sheet) {
+  const last = lastDataRow(sheet);
+  const max = sheet.getMaxRows();
+  if (max > last) {
+    const range = sheet.getRange(last + 1, 1, max - last, HEADERS.length);
+    range.clearContent();
+    range.clearDataValidations();
+  }
+  return last;
 }
 
 function doGet(e) {
@@ -111,7 +116,6 @@ function doPost(e) {
       sheet.getRange(row, STATUS_COL).setDataValidation(statusRule());
       sheet.getRange(row, CALLED_COL).insertCheckboxes();
       sheet.getRange(row, ARCHIVED_COL).insertCheckboxes();
-      lock.releaseLock();
       return json({ ok: true, row, url: SpreadsheetApp.getActiveSpreadsheet().getUrl() });
     } finally {
       lock.releaseLock();
@@ -121,11 +125,17 @@ function doPost(e) {
   }
 }
 
+// Last row with any real content (ignores checkbox false on empty rows).
+function lastDataRow(sheet) {
+  const values = sheet.getRange(1, 1, sheet.getMaxRows(), HEADERS.length).getValues();
+  for (let i = values.length - 1; i >= 0; i--) {
+    if (values[i].some((v) => v !== "" && v !== false)) return i + 1;
+  }
+  return 1;
+}
+
 function nextRow(sheet) {
-  const colA = sheet.getRange("A:A").getValues();
-  let last = colA.length;
-  while (last > 1 && !colA[last - 1][0]) last--;
-  return last + 1;
+  return lastDataRow(sheet) + 1;
 }
 
 function statusRule() {
