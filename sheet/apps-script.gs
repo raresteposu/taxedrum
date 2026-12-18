@@ -5,6 +5,9 @@ const HEADERS = [
 ];
 const STATUSES = ["Nou", "Fără răspuns", "De sunat din nou", "Interesat", "Neinteresat", "Client"];
 const LAST_ROW = 2000;
+const STATUS_COL = 8;
+const CALLED_COL = 9;
+const ARCHIVED_COL = 11;
 
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -17,14 +20,16 @@ function setup() {
   sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold");
   sheet.setFrozenRows(1);
 
-  const status = SpreadsheetApp.newDataValidation()
-    .requireValueInList(STATUSES, true)
-    .setAllowInvalid(false)
-    .build();
-  sheet.getRange(2, 8, LAST_ROW, 1).setDataValidation(status);
+  sheet.getRange(2, STATUS_COL, LAST_ROW, 1).setDataValidation(statusRule());
 
-  sheet.getRange(2, 9, LAST_ROW, 1).insertCheckboxes();
-  sheet.getRange(2, 11, LAST_ROW, 1).insertCheckboxes();
+  // Clear FALSE checkboxes that older versions wrote on empty rows.
+  const last = nextRow(sheet) - 1;
+  if (last < LAST_ROW) {
+    sheet.getRange(last + 1, CALLED_COL, LAST_ROW - last, 1).clearContent()
+      .setDataValidation(null);
+    sheet.getRange(last + 1, ARCHIVED_COL, LAST_ROW - last, 1).clearContent()
+      .setDataValidation(null);
+  }
 
   sheet.setColumnWidth(1, 140);
   sheet.setColumnWidth(2, 160);
@@ -58,7 +63,8 @@ function doPost(e) {
     try {
       const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
       if (!sheet) throw new Error("missing sheet " + SHEET_NAME);
-      sheet.appendRow([
+      const row = nextRow(sheet);
+      sheet.getRange(row, 1, 1, HEADERS.length).setValues([[
         date,
         clean(data.name),
         clean(data.phone),
@@ -70,7 +76,10 @@ function doPost(e) {
         false,
         "",
         false,
-      ]);
+      ]]);
+      sheet.getRange(row, STATUS_COL).setDataValidation(statusRule());
+      sheet.getRange(row, CALLED_COL).insertCheckboxes();
+      sheet.getRange(row, ARCHIVED_COL).insertCheckboxes();
     } finally {
       lock.releaseLock();
     }
@@ -78,6 +87,20 @@ function doPost(e) {
   } catch (err) {
     return json({ ok: false, error: String(err) });
   }
+}
+
+function nextRow(sheet) {
+  const colA = sheet.getRange("A:A").getValues();
+  let last = colA.length;
+  while (last > 1 && !colA[last - 1][0]) last--;
+  return last + 1;
+}
+
+function statusRule() {
+  return SpreadsheetApp.newDataValidation()
+    .requireValueInList(STATUSES, true)
+    .setAllowInvalid(false)
+    .build();
 }
 
 function clean(value) {
