@@ -11,5 +11,13 @@
   },
   "routes": [
     { "pattern": "taxedrum.com", "custom_domain": true }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "taxedrum",
+      "database_id": "53428448-8ef8-428d-8dbf-a2fea82ce9ba",
+      "migrations_dir": "migrations"
+    }
   ]
 }

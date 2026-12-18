@@ -15,4 +15,5 @@ AGENTS.md
 wrangler.jsonc
 .gitignore
 worker.js
-sheet
+admin.js
+migrations

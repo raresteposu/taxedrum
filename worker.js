@@ -1,3 +1,5 @@
+import { handleAdmin } from "./admin.js";
+
 const MAX = { name: 100, phone: 30, email: 200, availability: 30, message: 1000, source: 300 };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^[0-9+\s().-]{6,}$/;
@@ -9,6 +11,9 @@ export default {
     if (url.protocol === "http:") {
       url.protocol = "https:";
       return Response.redirect(url.toString(), 301);
+    }
+    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) {
+      return handleAdmin(request, env);
     }
     if (url.pathname === "/api/lead") {
       if (request.method !== "POST") {
@@ -71,27 +76,22 @@ async function handleLead(request, env) {
   if (lead.phone && !PHONE_RE.test(lead.phone)) return fail(1);
   if (field("consent", 10) !== "1") return fail(1);
 
-  if (!env.SHEET_URL || !env.SHEET_TOKEN) return fail(2);
-
-  const payload = {
-    token: env.SHEET_TOKEN,
-    date: new Date().toISOString(),
-    ...lead,
-    source: sourceFromReferer(request),
-  };
+  if (!env.DB) return fail(2);
 
   try {
-    const res = await fetch(env.SHEET_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) return fail(2);
-    let data = null;
-    try {
-      data = JSON.parse(await res.text());
-    } catch {}
-    if (!data || data.ok !== true) return fail(2);
+    await env.DB.prepare(
+      "INSERT INTO leads (created, name, phone, email, availability, message, source) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    )
+      .bind(
+        new Date().toISOString(),
+        lead.name,
+        lead.phone,
+        lead.email,
+        lead.availability,
+        lead.message,
+        sourceFromReferer(request)
+      )
+      .run();
   } catch {
     return fail(2);
   }
