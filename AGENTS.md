@@ -25,6 +25,6 @@
 - `/admin`: leads newest first, each links to `/admin/lead?id=N`.
 - `/admin/lead?id=N`: lead info, status dropdown, notes textarea, Save, Delete.
 - Status values in `STATUSES` (`admin.js`): Nou, Fără răspuns, De sunat din nou, Interesat, Neinteresat, Client.
-- Auth: HTTP Basic; any username, password = secret `ADMIN_PASSWORD` (`npx wrangler secret put ADMIN_PASSWORD`). Missing or wrong -> 401.
+- Auth: `/admin/login` password form (no username), password = secret `ADMIN_PASSWORD` (`npx wrangler secret put ADMIN_PASSWORD`). Success sets a 1-year `HttpOnly; Secure` cookie `admin`; other `/admin*` requests without it redirect to `/admin/login`. Wrong password -> 401. Changing the secret invalidates all sessions.
 - Local dev: `printf 'ADMIN_PASSWORD=pw\n' > .dev.vars` (gitignored), then `npx wrangler dev --local-protocol https` (worker redirects http -> https).
 - Live test lead: submit the form, then delete it from `/admin`; direct insert: `npx wrangler d1 execute taxedrum --remote --command "INSERT INTO leads (created, name, phone) VALUES ('2026-01-01T00:00:00Z', 'test', '0700000000')"`.

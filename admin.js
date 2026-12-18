@@ -30,7 +30,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
 a.tel { color: var(--accent); }
 form { display: grid; gap: 0.75rem; margin: 0 0 1.25rem; }
 label { font-size: 0.95rem; }
-select, textarea {
+input, select, textarea {
   width: 100%; font: inherit; font-size: 16px; color: var(--fg); background: var(--bg);
   border: 1px solid var(--border); border-radius: 5px; padding: 0.6rem 0.7rem;
 }
@@ -86,16 +86,51 @@ function sameString(a, b) {
   return diff === 0;
 }
 
-function authorized(request, env) {
-  const header = request.headers.get("authorization") ?? "";
-  if (!header.startsWith("Basic ") || !env.ADMIN_PASSWORD) return false;
-  let decoded;
-  try {
-    decoded = atob(header.slice(6));
-  } catch {
-    return false;
+async function sessionToken(env) {
+  const data = new TextEncoder().encode("taxedrum-admin:" + env.ADMIN_PASSWORD);
+  const hash = await crypto.subtle.digest("SHA-256", data);
+  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function cookieValue(request, name) {
+  for (const part of (request.headers.get("cookie") ?? "").split(";")) {
+    const [key, ...value] = part.trim().split("=");
+    if (key === name) return value.join("=");
   }
-  return sameString(decoded.slice(decoded.indexOf(":") + 1), env.ADMIN_PASSWORD);
+  return "";
+}
+
+async function authorized(request, env) {
+  if (!env.ADMIN_PASSWORD) return false;
+  const token = cookieValue(request, "admin");
+  return token !== "" && sameString(token, await sessionToken(env));
+}
+
+function loginPage(error) {
+  const body = `<h1>Parolă</h1>
+${error ? '<p class="empty">Parolă greșită.</p>' : ""}
+<form method="post" action="/admin/login">
+<label for="password">Parolă</label>
+<input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+<button class="primary" type="submit">Intră</button>
+</form>`;
+  return html(page("Parolă", body), error ? 401 : 200);
+}
+
+async function login(request, env) {
+  if (request.method === "GET") return loginPage(false);
+  if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, POST" } });
+  const form = await request.formData();
+  const password = String(form.get("password") ?? "");
+  if (!env.ADMIN_PASSWORD || !sameString(password, env.ADMIN_PASSWORD)) return loginPage(true);
+  const token = await sessionToken(env);
+  return new Response(null, {
+    status: 303,
+    headers: {
+      Location: "/admin",
+      "Set-Cookie": `admin=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000`,
+    },
+  });
 }
 
 function formatDate(iso) {
@@ -165,14 +200,13 @@ async function leadPage(env, id) {
 }
 
 export async function handleAdmin(request, env) {
-  if (!authorized(request, env)) {
-    return new Response("Unauthorized", {
-      status: 401,
-      headers: { "WWW-Authenticate": 'Basic realm="Taxedrum", charset="UTF-8"' },
-    });
-  }
-
   const url = new URL(request.url);
+
+  if (url.pathname === "/admin/login") return login(request, env);
+
+  if (!(await authorized(request, env))) {
+    return new Response(null, { status: 303, headers: { Location: "/admin/login" } });
+  }
 
   if (url.pathname === "/admin" && request.method === "GET") return listPage(env);
 
