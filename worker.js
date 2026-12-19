@@ -6,8 +6,10 @@ const SOURCE_KEYS = ["utm_source", "utm_medium", "utm_campaign", "gclid", "fbcli
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.protocol === "http:") {
+    const isWww = url.hostname === "www.taxedrum.com";
+    if (url.protocol === "http:" || isWww) {
       url.protocol = "https:";
+      if (isWww) url.hostname = "taxedrum.com";
       return Response.redirect(url.toString(), 301);
     }
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) {

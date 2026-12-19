@@ -11,7 +11,8 @@
     "not_found_handling": "404-page"
   },
   "routes": [
-    { "pattern": "taxedrum.com", "custom_domain": true }
+    { "pattern": "taxedrum.com", "custom_domain": true },
+    { "pattern": "www.taxedrum.com", "custom_domain": true }
   ],
   "d1_databases": [
     {

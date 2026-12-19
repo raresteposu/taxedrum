@@ -6,7 +6,7 @@
 
 ## Files
 
-- `worker.js`: HTTPS redirect, HSTS, `X-Content-Type-Options: nosniff`, `POST /api/lead` -> D1 insert, `/api/*` 404 JSON, `/admin*` -> `admin.js`, else static assets (`not_found_handling: "404-page"`).
+- `worker.js`: HTTPS and `www` -> apex redirect, HSTS, `X-Content-Type-Options: nosniff`, `POST /api/lead` -> D1 insert, `/api/*` 404 JSON, `/admin*` -> `admin.js`, else static assets (`not_found_handling: "404-page"`).
 - `admin.js`: server-rendered dashboard (no framework, no build step).
 - `validation.js`: shared ES module (used by `worker.js` and `form.js`) for phone prefix normalization, email/lead checks, and Romanian error messages.
 - `form.js`: progressive form controller (inline red errors, prefix auto-sync, JSON fetch keeping values on error).
