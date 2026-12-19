@@ -250,7 +250,9 @@ function validateSingleField(field) {
   } else if (field === "consent") {
     setFieldError(
       "consent",
-      data.consent === "1" ? "" : "Bifează acordul pentru a putea fi contactat."
+      data.consent === "1"
+        ? ""
+        : "Confirmă că ai citit Politica de confidențialitate și accepți Termenii și condițiile."
     );
   } else if (field === "message") {
     setFieldError(

@@ -212,6 +212,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 }
 .check input { width: 1.15rem; height: 1.15rem; margin: 0.2rem 0 0; }
 .check label { color: var(--fg); font-weight: 400; font-size: 0.94rem; }
+.check .hint,
 .check .field-error { grid-column: 2; }
 
 .alert {
@@ -258,7 +259,8 @@ textarea[aria-invalid="true"]:focus-visible {
   outline: 2px solid var(--error-border);
   outline-offset: 1px;
 }
-.check.is-invalid label {
+.check.is-invalid label,
+.check.is-invalid label a {
   color: var(--error);
 }
 
@@ -294,3 +296,11 @@ footer {
   font-size: 0.88rem;
 }
 footer p { margin: 0 0 0.4rem; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; }
+.footer-links a { color: var(--muted); text-decoration: none; }
+.footer-links a:hover { color: var(--fg); text-decoration: underline; }
+
+.legal-page h2 { margin-top: 2rem; }
+.legal-page ul { margin: 0 0 1rem; padding-left: 1.25rem; }
+.legal-page li { margin-bottom: 0.35rem; }
+.back-link { margin-bottom: 1.25rem; font-size: 0.95rem; }

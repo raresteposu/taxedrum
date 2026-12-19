@@ -325,7 +325,7 @@ export function validateLead(input) {
   }
 
   if (consent !== "1") {
-    errors.consent = "Bifează acordul pentru a putea fi contactat.";
+    errors.consent = "Confirmă că ai citit Politica de confidențialitate și accepți Termenii și condițiile.";
   }
 
   const count = Object.keys(errors).length;
