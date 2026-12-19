@@ -10,7 +10,8 @@
 - `admin.js`: server-rendered dashboard (no framework, no build step).
 - `validation.js`: shared ES module (used by `worker.js` and `form.js`) for phone prefix normalization, email/lead checks, and Romanian error messages.
 - `form.js`: progressive form controller (inline red errors, prefix auto-sync, JSON fetch keeping values on error).
-- `style.css`: shared skeleton stylesheet (light/dark tokens, error states).
+- `style.css`: shared site stylesheet (navy hero/header/footer, crisp white body, azure accents, form error states).
+- `favicon.svg`: brand emblem favicon (navy rounded square with azure/white route mark).
 - `index.html`, `merci.html`, `404.html`, `confidentialitate.html`, `termeni.html`: landing page + form, thank-you page, not-found page, privacy policy, terms.
 - `migrations/`: D1 SQL migrations.
 - `.assetsignore`: excludes worker code, migrations and docs from being served (`validation.js` stays served for `form.js`).

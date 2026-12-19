@@ -3,149 +3,402 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Taxedrum</title>
-  <meta name="description" content="Taxedrum — lasă-ne datele tale și te contactăm.">
+  <title>Taxedrum — Taxe de drum Europa, aparate OBU, carduri carburant și recuperare TVA</title>
+  <meta name="description" content="Aparate de taxare OBU/EETS, viniete naționale, carduri de carburant, rezervări feribot și recuperare TVA și accize — pentru flote și șoferi în România și Europa.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Sari la conținut</a>
-  <div class="wrap">
-    <header>
-      <a class="brand" href="/">Taxedrum</a>
-      <a href="tel:+40">[telefon]</a>
-    </header>
 
-    <main id="main">
-      <h1>Solicită o ofertă</h1>
-      <p class="lead">Completează formularul și te contactăm în cel mai scurt timp.</p>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#122744" stroke="rgba(56,189,248,0.4)" stroke-width="1"/>
+          <path d="M9.5 24.5 14 7.5h4l4.5 17" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M16 11v3M16 17v3M16 23v1.5" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span>Taxedrum</span>
+      </a>
 
-      <section class="section" aria-labelledby="oferte-title">
-        <h2 id="oferte-title">Ce putem face pentru tine</h2>
-        <ul class="offer">
-          <li><strong>[Ofertă 1]</strong><span>[descriere scurtă]</span></li>
-          <li><strong>[Ofertă 2]</strong><span>[descriere scurtă]</span></li>
-          <li><strong>[Ofertă 3]</strong><span>[descriere scurtă]</span></li>
-        </ul>
-      </section>
-
-      <section class="section" aria-labelledby="contact">
-        <h2 id="contact">Contact</h2>
-        <p class="form-note">Câmpurile marcate cu <span class="req">*</span> sunt obligatorii.</p>
-        <div id="form-alert" class="alert" role="alert" tabindex="-1" hidden></div>
-
-        <form id="lead-form" action="/api/lead" method="post">
-          <div class="field" data-field="name">
-            <label for="name">Nume <span class="req">*</span></label>
-            <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="name-error">
-            <p class="field-error" id="name-error" hidden></p>
-          </div>
-
-          <div class="field" data-field="phone">
-            <label for="phone">Telefon <span class="req">*</span></label>
-            <div class="phone-row">
-              <select id="phone-prefix" name="phone_prefix" aria-label="Prefix țară" autocomplete="tel-country-code">
-                <option value="+40" selected>RO +40</option>
-                <option value="+373">MD +373</option>
-                <option value="+36">HU +36</option>
-                <option value="+359">BG +359</option>
-                <option value="+49">DE +49</option>
-                <option value="+39">IT +39</option>
-                <option value="+34">ES +34</option>
-                <option value="+44">UK +44</option>
-                <option value="+33">FR +33</option>
-                <option value="+43">AT +43</option>
-                <option value="+32">BE +32</option>
-                <option value="+31">NL +31</option>
-                <option value="+41">CH +41</option>
-                <option value="+48">PL +48</option>
-                <option value="+420">CZ +420</option>
-                <option value="+421">SK +421</option>
-                <option value="+30">GR +30</option>
-                <option value="+353">IE +353</option>
-                <option value="+45">DK +45</option>
-                <option value="+46">SE +46</option>
-                <option value="+47">NO +47</option>
-                <option value="+351">PT +351</option>
-                <option value="+380">UA +380</option>
-                <option value="+381">RS +381</option>
-                <option value="+90">TR +90</option>
-                <option value="+1">US +1</option>
-                <option value="other">Alt +</option>
-              </select>
-              <input id="phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" maxlength="25" placeholder="0712 345 678" required aria-describedby="phone-hint phone-error">
-            </div>
-            <p class="hint" id="phone-hint">9 cifre fără 0 sau 10 cifre cu 0 în față.</p>
-            <p class="field-error" id="phone-error" hidden></p>
-          </div>
-
-          <div class="field" data-field="email">
-            <label for="email">Email <span class="req">*</span></label>
-            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" placeholder="nume@exemplu.ro" required aria-describedby="email-error">
-            <p class="field-error" id="email-error" hidden></p>
-          </div>
-
-          <fieldset id="contact-method-group" class="contact-group" aria-describedby="contact-method-error">
-            <legend>Cum doriți să fiți contactat? <span class="req">*</span></legend>
-            <div class="radio-group">
-              <label class="radio-option">
-                <input type="radio" name="contact_method" value="Telefon" required>
-                <span>Telefon</span>
-              </label>
-              <label class="radio-option">
-                <input type="radio" name="contact_method" value="Mesaje">
-                <span>Mesaje</span>
-              </label>
-              <label class="radio-option">
-                <input type="radio" name="contact_method" value="Email">
-                <span>Email</span>
-              </label>
-            </div>
-            <p class="field-error" id="contact-method-error" hidden></p>
-          </fieldset>
-
-          <div class="field" id="availability-field" data-field="availability">
-            <label for="availability">Când puteți fi contactat? <span class="opt">(opțional)</span></label>
-            <select id="availability" name="availability" aria-describedby="availability-error">
-              <option value="">Oricând</option>
-              <option value="Dimineață">Dimineață</option>
-              <option value="La prânz">La prânz</option>
-              <option value="După-amiază">După-amiază</option>
-              <option value="Seara">Seara</option>
-            </select>
-            <p class="field-error" id="availability-error" hidden></p>
-          </div>
-
-          <div class="field" data-field="message">
-            <label for="message">Mesaj <span class="opt">(opțional)</span></label>
-            <textarea id="message" name="message" maxlength="1000" aria-describedby="message-error"></textarea>
-            <p class="field-error" id="message-error" hidden></p>
-          </div>
-
-          <div class="field check" data-field="consent">
-            <input id="consent" name="consent" type="checkbox" value="1" required aria-describedby="consent-hint consent-error">
-            <label for="consent">Am citit <a href="/confidentialitate" target="_blank" rel="noopener">Politica de confidențialitate</a> și accept <a href="/termeni" target="_blank" rel="noopener">Termenii și condițiile</a>. <span class="req">*</span></label>
-            <p class="hint" id="consent-hint">Datele sunt folosite doar pentru a răspunde solicitării tale, fără mesaje promoționale.</p>
-            <p class="field-error" id="consent-error" hidden></p>
-          </div>
-
-          <div class="hp" aria-hidden="true">
-            <label for="website">Site</label>
-            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
-          </div>
-
-          <button id="submit-btn" type="submit">Trimite</button>
-        </form>
-      </section>
-    </main>
-
-    <footer>
-      <p>Taxedrum</p>
-      <nav class="footer-links" aria-label="Informații legale">
-        <a href="/confidentialitate">Politica de confidențialitate</a>
-        <a href="/termeni">Termeni și condiții</a>
+      <nav class="header-nav" aria-label="Navigare principală">
+        <div class="nav-links">
+          <a href="#servicii">Servicii</a>
+          <a href="#cum-functioneaza">Cum funcționează</a>
+        </div>
+        <a class="header-phone header-phone--collapsible" href="tel:+40">[telefon]</a>
+        <a class="nav-cta" href="#contact">Solicită ofertă</a>
       </nav>
-    </footer>
-  </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-inner">
+        <div class="hero-content">
+          <p class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            România &amp; Europa · Flote și transport individual
+          </p>
+          <h1 id="hero-title">Taxe de drum, carburant și TVA. Un singur partener.</h1>
+          <p class="hero-lead">Aparate OBU, viniete, carduri de carburant, treceri feribot și recuperare de TVA — gestionate simplu, cu costuri clare.</p>
+          <div class="hero-actions">
+            <a class="btn-hero-primary" href="#contact">
+              Solicită o ofertă
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/>
+                <path d="m12 5 7 7-7 7"/>
+              </svg>
+            </a>
+            <a class="btn-hero-secondary" href="#servicii">Vezi serviciile</a>
+          </div>
+        </div>
+
+        <ul class="trust-bar" aria-label="Beneficii cheie">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            Acoperire România &amp; UE
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            Flote &amp; șoferi individuali
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            Facturare centralizată
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            Ofertă personalizată
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="services-section" id="servicii" aria-labelledby="servicii-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Servicii</span>
+          <h2 id="servicii-title">Tot ce ai nevoie la drum</h2>
+          <p>Alegi un singur serviciu sau un pachet complet, adaptat rutelor și vehiculelor tale.</p>
+        </div>
+
+        <div class="services-grid">
+          <article class="service-card service-card--featured">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="6" width="16" height="12" rx="2"/>
+                <path d="M8 10h8"/>
+                <path d="M8 14h4"/>
+                <path d="M12 2v4"/>
+                <path d="M8 2.8a7 7 0 0 1 8 0"/>
+              </svg>
+            </div>
+            <h3>Taxe de drum Europa (OBU / EETS)</h3>
+            <p>Un singur aparat de bord pentru autostrăzile europene. Fără opriri, fără amenzi, cu evidență clară pe fiecare vehicul.</p>
+            <ul class="service-tags" aria-label="Detalii">
+              <li>EETS</li>
+              <li>Autostrăzi UE</li>
+              <li>&gt; 3,5t</li>
+            </ul>
+          </article>
+
+          <article class="service-card service-card--featured">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2"/>
+                <path d="M2 10h20"/>
+                <path d="M6 15h4"/>
+                <path d="M16 15h2"/>
+              </svg>
+            </div>
+            <h3>Carduri de carburant</h3>
+            <p>Alimentare fără numerar în rețele europene, control pe card și o singură factură pentru întreaga flotă.</p>
+            <ul class="service-tags" aria-label="Detalii">
+              <li>Motorină &amp; AdBlue</li>
+              <li>Control costuri</li>
+              <li>Factură unică</li>
+            </ul>
+          </article>
+
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1a2 2 0 0 0 0 4v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2 2 0 0 0 0-4V9Z"/>
+                <path d="M9 12h6"/>
+              </svg>
+            </div>
+            <h3>Viniete și taxe naționale</h3>
+            <p>Roviniete și taxe rutiere naționale (HU-GO, BG-TOLL și rețele regionale), emise rapid fără birocrație.</p>
+          </article>
+
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M12 7v10"/>
+                <path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 2.5 5 1.5 5 4a2.5 2.5 0 0 1-5 0"/>
+              </svg>
+            </div>
+            <h3>Recuperare TVA și accize</h3>
+            <p>Recuperezi TVA-ul extern și accizele la carburant din UE pentru un flux de numerar mai bun.</p>
+          </article>
+
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 17l2-6h14l2 6"/>
+                <path d="M7 11V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4"/>
+                <path d="M2 19c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0 2 1 2 1"/>
+              </svg>
+            </div>
+            <h3>Feribot, poduri și tuneluri</h3>
+            <p>Rezervări și treceri pe rutele europene majore, integrate direct în cheltuielile tale de transport.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="process-section" id="cum-functioneaza" aria-labelledby="de-ce-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">De ce Taxedrum</span>
+          <h2 id="de-ce-title">Simplu, clar și pregătit pentru drum</h2>
+          <p>O soluție structurată pentru a reduce timpul administrativ și a păstra controlul asupra costurilor rutiere.</p>
+        </div>
+
+        <div class="pillars-grid">
+          <div class="pillar">
+            <span class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
+                <path d="m12 12 8-4.5"/>
+                <path d="M12 12v9"/>
+                <path d="M12 12 4 7.5"/>
+              </svg>
+            </span>
+            <h3>Mai puțină birocrație</h3>
+            <p>Toate taxele, trecerile și cheltuielile rutiere organizate clar, într-un singur loc.</p>
+          </div>
+
+          <div class="pillar">
+            <span class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </span>
+            <h3>Costuri transparente</h3>
+            <p>Condiții clare de la început, fără taxe ascunse sau servicii de care nu ai nevoie.</p>
+          </div>
+
+          <div class="pillar">
+            <span class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+              </svg>
+            </span>
+            <h3>Rapid la drum</h3>
+            <p>De la solicitare la activare fără proceduri complicate — pentru un vehicul sau o întreagă flotă.</p>
+          </div>
+        </div>
+
+        <div class="steps-block">
+          <h3 class="steps-heading">Cum începi</h3>
+          <ol class="steps-grid">
+            <li class="step-card">
+              <span class="step-num">01</span>
+              <h4>Ne spui ce rute ai</h4>
+              <p>Completezi formularul în sub un minut.</p>
+            </li>
+            <li class="step-card">
+              <span class="step-num">02</span>
+              <h4>Primești oferta potrivită</h4>
+              <p>Configurăm exact serviciile și aparatele de care ai nevoie.</p>
+            </li>
+            <li class="step-card">
+              <span class="step-num">03</span>
+              <h4>Circuli fără griji</h4>
+              <p>Activare rapidă și suport constant pe parcurs.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact-section" id="contact" aria-labelledby="contact-title">
+      <div class="container contact-layout">
+        <div class="contact-info">
+          <span class="section-eyebrow">Cere ofertă</span>
+          <h2 id="contact-title">Hai să configurăm oferta ta</h2>
+          <p class="contact-lead">Spune-ne ce servicii te interesează și cum preferi să discutăm. Revenim rapid cu o propunere clară, fără obligații.</p>
+
+          <div class="contact-details">
+            <div class="contact-detail">
+              <span class="contact-label">Telefon</span>
+              <a href="tel:+40">[telefon]</a>
+            </div>
+            <div class="contact-detail">
+              <span class="contact-label">Email</span>
+              <span>[email]</span>
+            </div>
+          </div>
+
+          <ul class="contact-assurances">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>Fără obligație de contract la solicitare</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>Datele tale nu sunt folosite în scop publicitar</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="form-card">
+          <p class="form-note">Câmpurile marcate cu <span class="req">*</span> sunt obligatorii.</p>
+          <div id="form-alert" class="alert" role="alert" tabindex="-1" hidden></div>
+
+          <form id="lead-form" action="/api/lead" method="post">
+            <div class="field" data-field="name">
+              <label for="name">Nume <span class="req">*</span></label>
+              <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="name-error">
+              <p class="field-error" id="name-error" hidden></p>
+            </div>
+
+            <div class="field" data-field="phone">
+              <label for="phone">Telefon <span class="req">*</span></label>
+              <div class="phone-row">
+                <select id="phone-prefix" name="phone_prefix" aria-label="Prefix țară" autocomplete="tel-country-code">
+                  <option value="+40" selected>RO +40</option>
+                  <option value="+373">MD +373</option>
+                  <option value="+36">HU +36</option>
+                  <option value="+359">BG +359</option>
+                  <option value="+49">DE +49</option>
+                  <option value="+39">IT +39</option>
+                  <option value="+34">ES +34</option>
+                  <option value="+44">UK +44</option>
+                  <option value="+33">FR +33</option>
+                  <option value="+43">AT +43</option>
+                  <option value="+32">BE +32</option>
+                  <option value="+31">NL +31</option>
+                  <option value="+41">CH +41</option>
+                  <option value="+48">PL +48</option>
+                  <option value="+420">CZ +420</option>
+                  <option value="+421">SK +421</option>
+                  <option value="+30">GR +30</option>
+                  <option value="+353">IE +353</option>
+                  <option value="+45">DK +45</option>
+                  <option value="+46">SE +46</option>
+                  <option value="+47">NO +47</option>
+                  <option value="+351">PT +351</option>
+                  <option value="+380">UA +380</option>
+                  <option value="+381">RS +381</option>
+                  <option value="+90">TR +90</option>
+                  <option value="+1">US +1</option>
+                  <option value="other">Alt +</option>
+                </select>
+                <input id="phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" maxlength="25" placeholder="0712 345 678" required aria-describedby="phone-hint phone-error">
+              </div>
+              <p class="hint" id="phone-hint">9 cifre fără 0 sau 10 cifre cu 0 în față.</p>
+              <p class="field-error" id="phone-error" hidden></p>
+            </div>
+
+            <div class="field" data-field="email">
+              <label for="email">Email <span class="req">*</span></label>
+              <input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" placeholder="nume@exemplu.ro" required aria-describedby="email-error">
+              <p class="field-error" id="email-error" hidden></p>
+            </div>
+
+            <fieldset id="contact-method-group" class="contact-group" aria-describedby="contact-method-error">
+              <legend>Cum doriți să fiți contactat? <span class="req">*</span></legend>
+              <div class="radio-group">
+                <label class="radio-option">
+                  <input type="radio" name="contact_method" value="Telefon" required>
+                  <span>Telefon</span>
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="contact_method" value="Mesaje">
+                  <span>Mesaje</span>
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="contact_method" value="Email">
+                  <span>Email</span>
+                </label>
+              </div>
+              <p class="field-error" id="contact-method-error" hidden></p>
+            </fieldset>
+
+            <div class="field" id="availability-field" data-field="availability">
+              <label for="availability">Când puteți fi contactat? <span class="opt">(opțional)</span></label>
+              <select id="availability" name="availability" aria-describedby="availability-error">
+                <option value="">Oricând</option>
+                <option value="Dimineață">Dimineață</option>
+                <option value="La prânz">La prânz</option>
+                <option value="După-amiază">După-amiază</option>
+                <option value="Seara">Seara</option>
+              </select>
+              <p class="field-error" id="availability-error" hidden></p>
+            </div>
+
+            <div class="field" data-field="message">
+              <label for="message">Mesaj <span class="opt">(opțional)</span></label>
+              <textarea id="message" name="message" maxlength="1000" placeholder="Ex: 5 camioane RO–DE–FR, aparat OBU și card carburant (sau autoturism pentru viniete)." aria-describedby="message-error"></textarea>
+              <p class="field-error" id="message-error" hidden></p>
+            </div>
+
+            <div class="field check" data-field="consent">
+              <input id="consent" name="consent" type="checkbox" value="1" required aria-describedby="consent-hint consent-error">
+              <label for="consent">Am citit <a href="/confidentialitate" target="_blank" rel="noopener">Politica de confidențialitate</a> și accept <a href="/termeni" target="_blank" rel="noopener">Termenii și condițiile</a>. <span class="req">*</span></label>
+              <p class="hint" id="consent-hint">Datele sunt folosite doar pentru a răspunde solicitării tale, fără mesaje promoționale.</p>
+              <p class="field-error" id="consent-error" hidden></p>
+            </div>
+
+            <div class="hp" aria-hidden="true">
+              <label for="website">Site</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <button id="submit-btn" type="submit">Trimite solicitarea</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="7" fill="#122744" stroke="rgba(56,189,248,0.4)" stroke-width="1"/>
+              <path d="M9.5 24.5 14 7.5h4l4.5 17" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M16 11v3M16 17v3M16 23v1.5" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <span>Taxedrum</span>
+          </a>
+          <p>Taxe de drum, viniete, carduri de carburant și recuperare TVA — pentru România și Europa.</p>
+        </div>
+
+        <nav class="footer-links" aria-label="Linkuri utile și legale">
+          <a href="#servicii">Servicii</a>
+          <a href="#cum-functioneaza">Cum funcționează</a>
+          <a href="#contact">Solicită ofertă</a>
+          <a href="/confidentialitate">Politica de confidențialitate</a>
+          <a href="/termeni">Termeni și condiții</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <p>[Denumire firmă / PFA] · CUI [de completat] · Nr. Reg. Com. [de completat] · Sediu: [de completat] · Capital social: [de completat]</p>
+        <!-- ANPC SAL 250x50 px pictogram linking to https://reclamatiisal.anpc.ro (mandatory before B2C launch, Ordinul ANPC 270/2026) -->
+      </div>
+    </div>
+  </footer>
 
   <script type="module" src="/form.js"></script>
 </body>
