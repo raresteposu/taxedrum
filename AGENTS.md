@@ -6,17 +6,20 @@
 
 ## Files
 
-- `worker.js`: HTTPS redirect, HSTS, `POST /api/lead` -> D1 insert, `/admin*` -> `admin.js`, else static assets.
+- `worker.js`: HTTPS redirect, HSTS, `X-Content-Type-Options: nosniff`, `POST /api/lead` -> D1 insert, `/api/*` 404 JSON, `/admin*` -> `admin.js`, else static assets (`not_found_handling: "404-page"`).
 - `admin.js`: server-rendered dashboard (no framework, no build step).
-- `index.html`, `merci.html`: landing page + form, thank-you page.
+- `validation.js`: shared ES module (used by `worker.js` and `form.js`) for phone prefix normalization, email/lead checks, and Romanian error messages.
+- `form.js`: progressive form controller (inline red errors, prefix auto-sync, JSON fetch keeping values on error).
+- `style.css`: shared skeleton stylesheet (light/dark tokens, error states).
+- `index.html`, `merci.html`, `404.html`: landing page + form, thank-you page, not-found page.
 - `migrations/`: D1 SQL migrations.
-- `.assetsignore`: excludes worker code, migrations and docs from being served.
+- `.assetsignore`: excludes worker code, migrations and docs from being served (`validation.js` stays served for `form.js`).
 
 ## Leads (D1)
 
 - Database `taxedrum`, binding `DB` (`wrangler.jsonc`); table `leads` created by `migrations/0001_leads.sql`.
 - Columns: `id`, `created`, `name`, `phone`, `email`, `availability`, `message`, `source`, `status`, `notes`.
-- `POST /api/lead` takes `name`, `phone`, `email`, `availability`, `message`, `consent=1`, honeypot `website`. Phone or email required; bad input -> `303 /?eroare=1#contact`, DB error -> `303 /?eroare=2#contact`, success -> `303 /merci`. Other methods -> `405`.
+- `POST /api/lead` takes `name`, `phone_prefix` (default `+40`), `phone`, `email`, `availability`, `message`, `consent=1`, honeypot `website`. Phone or email required; validated via `validation.js`, phone stored normalized as E.164 (empty when omitted). With `Accept: application/json`: `200` `{ ok: true, redirect: "/merci" }`, bad input `400` `{ ok: false, message, errors }`, DB error `503` `{ ok: false, message }`. Without it: bad input -> `303 /?eroare=1#contact`, DB error -> `303 /?eroare=2#contact`, success -> `303 /merci`. Other methods -> `405`.
 - `source` = UTM/gclid/fbclid params from the `Referer` header.
 - Schema change: add `migrations/NNNN_name.sql`, then `npx wrangler d1 migrations apply taxedrum --local` and again with `--remote`.
 

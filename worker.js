@@ -1,8 +1,6 @@
 import { handleAdmin } from "./admin.js";
+import { validateLead, MAX } from "./validation.js";
 
-const MAX = { name: 100, phone: 30, email: 200, availability: 30, message: 1000, source: 300 };
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_RE = /^[0-9+\s().-]{6,}$/;
 const SOURCE_KEYS = ["utm_source", "utm_medium", "utm_campaign", "gclid", "fbclid"];
 
 export default {
@@ -17,16 +15,38 @@ export default {
     }
     if (url.pathname === "/api/lead") {
       if (request.method !== "POST") {
+        if (prefersJson(request)) {
+          return json({ ok: false, message: "Metoda nu este permisă." }, 405, { Allow: "POST" });
+        }
         return new Response("Method Not Allowed", { status: 405, headers: { Allow: "POST" } });
       }
       return handleLead(request, env);
     }
+    if (url.pathname.startsWith("/api/")) {
+      return json({ ok: false, message: "Ruta nu există." }, 404);
+    }
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
     headers.set("Strict-Transport-Security", "max-age=31536000");
+    headers.set("X-Content-Type-Options", "nosniff");
     return new Response(response.body, { status: response.status, headers });
   },
 };
+
+function prefersJson(request) {
+  return (request.headers.get("accept") ?? "").includes("application/json");
+}
+
+function json(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      ...extraHeaders,
+    },
+  });
+}
 
 function redirect303(base, path) {
   return new Response(null, { status: 303, headers: { Location: new URL(path, base).toString() } });
@@ -47,37 +67,52 @@ function sourceFromReferer(request) {
 
 async function handleLead(request, env) {
   const base = new URL(request.url);
-  const fail = (code) => redirect303(base, `/?eroare=${code}#contact`);
+  const wantJson = prefersJson(request);
+  const failRedirect = (code) => redirect303(base, `/?eroare=${code}#contact`);
+  const succeed = () =>
+    wantJson ? json({ ok: true, redirect: "/merci" }) : redirect303(base, "/merci");
 
   let form;
   try {
     form = await request.formData();
   } catch {
-    return fail(1);
+    return wantJson
+      ? json({ ok: false, message: "Nu am putut citi datele formularului. Încearcă din nou." }, 400)
+      : failRedirect(1);
   }
 
-  const field = (key, max) => String(form.get(key) ?? "").trim().slice(0, max);
+  const raw = (key) => String(form.get(key) ?? "");
 
   // Honeypot filled -> pretend success, drop data.
-  if (field("website", 100)) {
-    return redirect303(base, "/merci");
+  if (raw("website").trim()) {
+    return succeed();
   }
 
-  const lead = {
-    name: field("name", MAX.name),
-    phone: field("phone", MAX.phone),
-    email: field("email", MAX.email),
-    availability: field("availability", MAX.availability),
-    message: field("message", MAX.message),
-  };
+  const result = validateLead({
+    name: raw("name"),
+    phone_prefix: raw("phone_prefix"),
+    phone: raw("phone"),
+    email: raw("email"),
+    availability: raw("availability"),
+    message: raw("message"),
+    consent: raw("consent"),
+  });
 
-  if (!lead.phone && !lead.email) return fail(1);
-  if (lead.email && !EMAIL_RE.test(lead.email)) return fail(1);
-  if (lead.phone && !PHONE_RE.test(lead.phone)) return fail(1);
-  if (field("consent", 10) !== "1") return fail(1);
+  if (!result.ok) {
+    return wantJson
+      ? json({ ok: false, message: result.summary, errors: result.errors }, 400)
+      : failRedirect(1);
+  }
 
-  if (!env.DB) return fail(2);
+  const serverErrorMessage =
+    "Nu am putut salva solicitarea acum. Datele tale au rămas în formular — încearcă din nou sau sună-ne.";
 
+  if (!env.DB) {
+    console.error("Lead insert failed: missing DB binding");
+    return wantJson ? json({ ok: false, message: serverErrorMessage }, 503) : failRedirect(2);
+  }
+
+  const { lead } = result;
   try {
     await env.DB.prepare(
       "INSERT INTO leads (created, name, phone, email, availability, message, source) VALUES (?, ?, ?, ?, ?, ?, ?)"
@@ -92,9 +127,10 @@ async function handleLead(request, env) {
         sourceFromReferer(request)
       )
       .run();
-  } catch {
-    return fail(2);
+  } catch (err) {
+    console.error("Lead insert failed:", err);
+    return wantJson ? json({ ok: false, message: serverErrorMessage }, 503) : failRedirect(2);
   }
 
-  return redirect303(base, "/merci");
+  return succeed();
 }

@@ -41,7 +41,11 @@ button {
 }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 button.danger { color: #a4262c; }
-@media (prefers-color-scheme: dark) { button.danger { color: #f08a8f; } }
+.error { border: 1px solid #a4262c; color: #a4262c; border-radius: 5px; padding: 0.65rem 0.8rem; }
+@media (prefers-color-scheme: dark) {
+  button.danger { color: #f08a8f; }
+  .error { border-color: #f08a8f; color: #f08a8f; }
+}
 p.empty { color: var(--muted); }
 `;
 
@@ -106,21 +110,27 @@ async function authorized(request, env) {
   return token !== "" && sameString(token, await sessionToken(env));
 }
 
-function loginPage(error) {
+function loginPage(error, status = error ? 401 : 200) {
+  const message = typeof error === "string" ? error : "Parolă greșită.";
   const body = `<h1>Parolă</h1>
-${error ? '<p class="empty">Parolă greșită.</p>' : ""}
+${error ? `<p class="error">${esc(message)}</p>` : ""}
 <form method="post" action="/admin/login">
 <label for="password">Parolă</label>
 <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
 <button class="primary" type="submit">Intră</button>
 </form>`;
-  return html(page("Parolă", body), error ? 401 : 200);
+  return html(page("Parolă", body), status);
 }
 
 async function login(request, env) {
   if (request.method === "GET") return loginPage(false);
   if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, POST" } });
-  const form = await request.formData();
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return loginPage("Nu am putut citi formularul.", 400);
+  }
   const password = String(form.get("password") ?? "");
   if (!env.ADMIN_PASSWORD || !sameString(password, env.ADMIN_PASSWORD)) return loginPage(true);
   const token = await sessionToken(env);
@@ -200,38 +210,48 @@ async function leadPage(env, id) {
 }
 
 export async function handleAdmin(request, env) {
-  const url = new URL(request.url);
+  try {
+    const url = new URL(request.url);
 
-  if (url.pathname === "/admin/login") return login(request, env);
+    if (url.pathname === "/admin/login") return await login(request, env);
 
-  if (!(await authorized(request, env))) {
-    return new Response(null, { status: 303, headers: { Location: "/admin/login" } });
-  }
-
-  if (url.pathname === "/admin" && request.method === "GET") return listPage(env);
-
-  if (url.pathname === "/admin/lead") {
-    if (request.method === "GET") {
-      const id = Number(url.searchParams.get("id"));
-      if (!Number.isInteger(id) || id < 1) return html(page("Lead", `<p class="empty">Nu există.</p>`), 404);
-      return leadPage(env, id);
+    if (!(await authorized(request, env))) {
+      return new Response(null, { status: 303, headers: { Location: "/admin/login" } });
     }
-    if (request.method === "POST") {
-      const form = await request.formData();
-      const id = Number(form.get("id"));
-      if (!Number.isInteger(id) || id < 1) return redirect("/admin");
-      if (form.get("action") === "delete") {
-        await env.DB.prepare("DELETE FROM leads WHERE id = ?").bind(id).run();
-        return redirect("/admin");
+
+    if (url.pathname === "/admin" && request.method === "GET") return await listPage(env);
+
+    if (url.pathname === "/admin/lead") {
+      if (request.method === "GET") {
+        const id = Number(url.searchParams.get("id"));
+        if (!Number.isInteger(id) || id < 1) return html(page("Lead", `<p class="empty">Nu există.</p>`), 404);
+        return await leadPage(env, id);
       }
-      const status = String(form.get("status") ?? "");
-      const notes = String(form.get("notes") ?? "").trim().slice(0, 5000);
-      if (!STATUSES.includes(status)) return redirect(`/admin/lead?id=${id}`);
-      await env.DB.prepare("UPDATE leads SET status = ?, notes = ? WHERE id = ?").bind(status, notes, id).run();
-      return redirect(`/admin/lead?id=${id}`);
+      if (request.method === "POST") {
+        let form;
+        try {
+          form = await request.formData();
+        } catch {
+          return html(page("Eroare", `<h1>Eroare</h1><p class="error">Nu am putut citi formularul.</p>`), 400);
+        }
+        const id = Number(form.get("id"));
+        if (!Number.isInteger(id) || id < 1) return redirect("/admin");
+        if (form.get("action") === "delete") {
+          await env.DB.prepare("DELETE FROM leads WHERE id = ?").bind(id).run();
+          return redirect("/admin");
+        }
+        const status = String(form.get("status") ?? "");
+        const notes = String(form.get("notes") ?? "").trim().slice(0, 5000);
+        if (!STATUSES.includes(status)) return redirect(`/admin/lead?id=${id}`);
+        await env.DB.prepare("UPDATE leads SET status = ?, notes = ? WHERE id = ?").bind(status, notes, id).run();
+        return redirect(`/admin/lead?id=${id}`);
+      }
+      return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, POST" } });
     }
-    return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, POST" } });
-  }
 
-  return html(page("Lead", `<p class="empty">Nu există.</p>`), 404);
+    return html(page("Lead", `<p class="empty">Nu există.</p>`), 404);
+  } catch (err) {
+    console.error("Admin error:", err);
+    return html(page("Eroare", `<h1>Eroare</h1><p class="error">A apărut o eroare de server. Încearcă din nou.</p>`), 500);
+  }
 }
