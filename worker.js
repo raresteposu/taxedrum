@@ -106,7 +106,7 @@ async function handleLead(request, env) {
   }
 
   const serverErrorMessage =
-    "Nu am putut salva solicitarea acum. Datele tale au rămas în formular — încearcă din nou sau sună-ne.";
+    "Nu am putut salva solicitarea acum. Datele tale au rămas în formular. Încearcă din nou sau sună-ne.";
 
   if (!env.DB) {
     console.error("Lead insert failed: missing DB binding");

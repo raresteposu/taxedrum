@@ -388,7 +388,7 @@ form.addEventListener("submit", async (event) => {
 
     showAlert(
       (data && data.message) ||
-        "Nu am putut trimite formularul acum. Datele tale au rămas în formular — încearcă din nou sau sună-ne."
+        "Nu am putut trimite formularul acum. Datele tale au rămas în formular. Încearcă din nou sau sună-ne."
     );
     alertBox.focus({ preventScroll: true });
     alertBox.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -396,11 +396,11 @@ form.addEventListener("submit", async (event) => {
   } catch (err) {
     let msg;
     if (err && err.name === "AbortError") {
-      msg = "Serverul răspunde prea greu. Datele tale au rămas în formular — încearcă din nou.";
+      msg = "Serverul răspunde prea greu. Datele tale au rămas în formular. Încearcă din nou.";
     } else if (!navigator.onLine) {
-      msg = "Nu ai conexiune la internet. Datele tale au rămas în formular — încearcă din nou când revii online.";
+      msg = "Nu ai conexiune la internet. Datele tale au rămas în formular. Încearcă din nou când revii online.";
     } else {
-      msg = "Nu am putut contacta serverul. Datele tale au rămas în formular — încearcă din nou.";
+      msg = "Nu am putut contacta serverul. Datele tale au rămas în formular. Încearcă din nou.";
     }
     showAlert(msg);
     alertBox.focus({ preventScroll: true });

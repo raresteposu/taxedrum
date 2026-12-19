@@ -10,12 +10,19 @@
 - `admin.js`: server-rendered dashboard (no framework, no build step).
 - `validation.js`: shared ES module (used by `worker.js` and `form.js`) for phone prefix normalization, email/lead checks, and Romanian error messages.
 - `form.js`: progressive form controller (inline red errors, prefix auto-sync, JSON fetch keeping values on error).
-- `style.css`: shared site stylesheet (navy hero/header/footer, crisp white body, azure accents, form error states).
-- `favicon.svg`: brand emblem favicon (navy rounded square with azure/white route mark).
+- `style.css`: flat shared stylesheet (solid navy `#0f1f33`, white canvas, `#f5f5f2` band, cobalt `#005293`, form error states).
+- `favicon.svg`: flat navy/white/cobalt monogram favicon.
 - `index.html`, `merci.html`, `404.html`, `confidentialitate.html`, `termeni.html`: landing page + form, thank-you page, not-found page, privacy policy, terms.
 - `migrations/`: D1 SQL migrations.
 - `.assetsignore`: excludes worker code, migrations and docs from being served (`validation.js` stays served for `form.js`).
 - `../legal.md`: pending company details and Romanian compliance checklist (outside `site/`).
+
+## Design & copy rules
+
+- Zero em dashes (U+2014) anywhere in `site/` (HTML, JS, worker errors, titles, meta). Use `|` in titles, `-` for ranges/routes, periods or commas in text.
+- Flat industrial/editorial UI: solid matte surfaces only. No CSS gradients, glows, shadows, `backdrop-filter`, pill badges/chips, all-caps eyebrows, bento cards, icon boxes, hover lifts, or `"Inter"`. Max `border-radius: 4px`.
+- Concrete Romanian copy: no AI buzzwords, triads, or trailing filler clauses.
+- Zero third-party requests, fonts, CDNs, or tracking scripts.
 
 ## Leads (D1)
 
