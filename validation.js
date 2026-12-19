@@ -9,6 +9,8 @@ export const MAX = {
 
 export const AVAILABILITIES = ["Dimineață", "La prânz", "După-amiază", "Seara"];
 
+export const CONTACT_METHODS = ["Telefon", "Mesaje", "Email"];
+
 export const DEFAULT_PHONE_PREFIX = "+40";
 
 export const PHONE_PREFIXES = [
@@ -278,33 +280,43 @@ export function validateLead(input) {
   const phonePrefix = String(input?.phone_prefix ?? DEFAULT_PHONE_PREFIX).trim() || DEFAULT_PHONE_PREFIX;
   const phoneRaw = String(input?.phone ?? "").trim();
   const emailRaw = String(input?.email ?? "").trim();
+  const contactMethod = String(input?.contact_method ?? "").trim();
   const availability = String(input?.availability ?? "").trim();
   const message = String(input?.message ?? "").trim();
   const consent = String(input?.consent ?? "").trim();
 
-  if (name.length > MAX.name) {
+  if (!name) {
+    errors.name = "Completează numele.";
+  } else if (name.length > MAX.name) {
     errors.name = `Numele este prea lung (maxim ${MAX.name} de caractere).`;
   }
 
   let phoneValue = "";
-  let emailValue = "";
-
-  if (!phoneRaw && !emailRaw) {
-    errors.contact = "Completează cel puțin un număr de telefon sau o adresă de email.";
+  if (!phoneRaw) {
+    errors.phone = "Completează numărul de telefon.";
   } else {
-    if (phoneRaw) {
-      const phoneRes = validatePhone(phonePrefix, phoneRaw);
-      if (!phoneRes.ok) errors.phone = phoneRes.error;
-      else phoneValue = phoneRes.value;
-    }
-    if (emailRaw) {
-      const emailRes = validateEmail(emailRaw);
-      if (!emailRes.ok) errors.email = emailRes.error;
-      else emailValue = emailRes.value;
-    }
+    const phoneRes = validatePhone(phonePrefix, phoneRaw);
+    if (!phoneRes.ok) errors.phone = phoneRes.error;
+    else phoneValue = phoneRes.value;
   }
 
-  if (availability && !AVAILABILITIES.includes(availability)) {
+  let emailValue = "";
+  if (!emailRaw) {
+    errors.email = "Completează adresa de email.";
+  } else {
+    const emailRes = validateEmail(emailRaw);
+    if (!emailRes.ok) errors.email = emailRes.error;
+    else emailValue = emailRes.value;
+  }
+
+  if (!contactMethod) {
+    errors.contact_method = "Alege cum dorești să fii contactat.";
+  } else if (!CONTACT_METHODS.includes(contactMethod)) {
+    errors.contact_method = "Alege o metodă de contact validă.";
+  }
+
+  const effectiveAvailability = contactMethod === "Telefon" ? availability : "";
+  if (effectiveAvailability && !AVAILABILITIES.includes(effectiveAvailability)) {
     errors.availability = "Selectează o opțiune validă din listă.";
   }
 
@@ -333,7 +345,8 @@ export function validateLead(input) {
       name,
       phone: phoneValue,
       email: emailValue,
-      availability,
+      contact_method: contactMethod,
+      availability: effectiveAvailability,
       message,
     },
   };

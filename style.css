@@ -174,21 +174,33 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   padding-right: 0.5rem;
 }
 
-.or-divider {
+.radio-group {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: var(--muted);
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  flex-wrap: wrap;
+  gap: 0.6rem;
 }
-.or-divider::before,
-.or-divider::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--border);
+.radio-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.9rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-weight: 500;
+  cursor: pointer;
+}
+.radio-option input {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.radio-option:has(input:checked) {
+  border-color: var(--accent);
+}
+.contact-group.is-invalid .radio-option {
+  border-color: var(--error-border);
 }
 
 .check {

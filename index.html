@@ -35,65 +35,76 @@
 
         <form id="lead-form" action="/api/lead" method="post">
           <div class="field" data-field="name">
-            <label for="name">Nume <span class="opt">(opțional)</span></label>
-            <input id="name" name="name" type="text" autocomplete="name" maxlength="100" aria-describedby="name-error">
+            <label for="name">Nume <span class="req">*</span></label>
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="name-error">
             <p class="field-error" id="name-error" hidden></p>
           </div>
 
-          <fieldset id="contact-group" class="contact-group" aria-describedby="contact-hint contact-error">
-            <legend>Cum te contactăm? <span class="req">*</span></legend>
-            <p class="hint" id="contact-hint">Completează telefonul, emailul sau ambele.</p>
-            <p class="field-error" id="contact-error" hidden></p>
-
-            <div class="field" data-field="phone">
-              <label for="phone">Telefon</label>
-              <div class="phone-row">
-                <select id="phone-prefix" name="phone_prefix" aria-label="Prefix țară" autocomplete="tel-country-code">
-                  <option value="+40" selected>RO +40</option>
-                  <option value="+373">MD +373</option>
-                  <option value="+36">HU +36</option>
-                  <option value="+359">BG +359</option>
-                  <option value="+49">DE +49</option>
-                  <option value="+39">IT +39</option>
-                  <option value="+34">ES +34</option>
-                  <option value="+44">UK +44</option>
-                  <option value="+33">FR +33</option>
-                  <option value="+43">AT +43</option>
-                  <option value="+32">BE +32</option>
-                  <option value="+31">NL +31</option>
-                  <option value="+41">CH +41</option>
-                  <option value="+48">PL +48</option>
-                  <option value="+420">CZ +420</option>
-                  <option value="+421">SK +421</option>
-                  <option value="+30">GR +30</option>
-                  <option value="+353">IE +353</option>
-                  <option value="+45">DK +45</option>
-                  <option value="+46">SE +46</option>
-                  <option value="+47">NO +47</option>
-                  <option value="+351">PT +351</option>
-                  <option value="+380">UA +380</option>
-                  <option value="+381">RS +381</option>
-                  <option value="+90">TR +90</option>
-                  <option value="+1">US +1</option>
-                  <option value="other">Alt +</option>
-                </select>
-                <input id="phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" maxlength="25" placeholder="0712 345 678" aria-describedby="phone-hint phone-error">
-              </div>
-              <p class="hint" id="phone-hint">9 cifre fără 0 sau 10 cifre cu 0 în față.</p>
-              <p class="field-error" id="phone-error" hidden></p>
+          <div class="field" data-field="phone">
+            <label for="phone">Telefon <span class="req">*</span></label>
+            <div class="phone-row">
+              <select id="phone-prefix" name="phone_prefix" aria-label="Prefix țară" autocomplete="tel-country-code">
+                <option value="+40" selected>RO +40</option>
+                <option value="+373">MD +373</option>
+                <option value="+36">HU +36</option>
+                <option value="+359">BG +359</option>
+                <option value="+49">DE +49</option>
+                <option value="+39">IT +39</option>
+                <option value="+34">ES +34</option>
+                <option value="+44">UK +44</option>
+                <option value="+33">FR +33</option>
+                <option value="+43">AT +43</option>
+                <option value="+32">BE +32</option>
+                <option value="+31">NL +31</option>
+                <option value="+41">CH +41</option>
+                <option value="+48">PL +48</option>
+                <option value="+420">CZ +420</option>
+                <option value="+421">SK +421</option>
+                <option value="+30">GR +30</option>
+                <option value="+353">IE +353</option>
+                <option value="+45">DK +45</option>
+                <option value="+46">SE +46</option>
+                <option value="+47">NO +47</option>
+                <option value="+351">PT +351</option>
+                <option value="+380">UA +380</option>
+                <option value="+381">RS +381</option>
+                <option value="+90">TR +90</option>
+                <option value="+1">US +1</option>
+                <option value="other">Alt +</option>
+              </select>
+              <input id="phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" maxlength="25" placeholder="0712 345 678" required aria-describedby="phone-hint phone-error">
             </div>
+            <p class="hint" id="phone-hint">9 cifre fără 0 sau 10 cifre cu 0 în față.</p>
+            <p class="field-error" id="phone-error" hidden></p>
+          </div>
 
-            <div class="or-divider" aria-hidden="true"><span>sau</span></div>
+          <div class="field" data-field="email">
+            <label for="email">Email <span class="req">*</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" placeholder="nume@exemplu.ro" required aria-describedby="email-error">
+            <p class="field-error" id="email-error" hidden></p>
+          </div>
 
-            <div class="field" data-field="email">
-              <label for="email">Email</label>
-              <input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" placeholder="nume@exemplu.ro" aria-describedby="email-error">
-              <p class="field-error" id="email-error" hidden></p>
+          <fieldset id="contact-method-group" class="contact-group" aria-describedby="contact-method-error">
+            <legend>Cum doriți să fiți contactat? <span class="req">*</span></legend>
+            <div class="radio-group">
+              <label class="radio-option">
+                <input type="radio" name="contact_method" value="Telefon" required>
+                <span>Telefon</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="contact_method" value="Mesaje">
+                <span>Mesaje</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="contact_method" value="Email">
+                <span>Email</span>
+              </label>
             </div>
+            <p class="field-error" id="contact-method-error" hidden></p>
           </fieldset>
 
-          <div class="field" data-field="availability">
-            <label for="availability">Când te putem contacta? <span class="opt">(opțional)</span></label>
+          <div class="field" id="availability-field" data-field="availability">
+            <label for="availability">Când puteți fi contactat? <span class="opt">(opțional)</span></label>
             <select id="availability" name="availability" aria-describedby="availability-error">
               <option value="">Oricând</option>
               <option value="Dimineață">Dimineață</option>

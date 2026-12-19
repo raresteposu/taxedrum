@@ -149,7 +149,7 @@ function formatDate(iso) {
 
 async function listPage(env) {
   const { results } = await env.DB.prepare(
-    "SELECT id, created, name, phone, email, status FROM leads ORDER BY id DESC"
+    "SELECT id, created, name, phone, email, contact_method, status FROM leads ORDER BY id DESC"
   ).all();
   if (!results.length) {
     return html(page("Leaduri", `<h1>Leaduri</h1><p class="empty">Niciun lead.</p>`));
@@ -158,10 +158,11 @@ async function listPage(env) {
     .map((lead) => {
       const label = lead.name || lead.phone || lead.email || `Lead #${lead.id}`;
       const contact = [lead.phone, lead.email].filter(Boolean).join(" · ");
+      const statusLine = [lead.status, lead.contact_method, formatDate(lead.created)].filter(Boolean).join(" · ");
       return `<li><a href="/admin/lead?id=${lead.id}">
 <span class="name">${esc(label)}</span>
 <span class="meta">${esc(contact)}</span>
-<span class="meta">${esc(lead.status)} · ${esc(formatDate(lead.created))}</span>
+<span class="meta">${esc(statusLine)}</span>
 </a></li>`;
     })
     .join("");
@@ -181,6 +182,7 @@ async function leadPage(env, id) {
     ["Nume", lead.name && esc(lead.name)],
     ["Telefon", lead.phone && `<a class="tel" href="tel:${esc(lead.phone)}">${esc(lead.phone)}</a>`],
     ["Email", lead.email && `<a href="mailto:${esc(lead.email)}">${esc(lead.email)}</a>`],
+    ["Metodă contact", lead.contact_method && esc(lead.contact_method)],
     ["Disponibilitate", lead.availability && esc(lead.availability)],
     ["Mesaj", lead.message && esc(lead.message)],
     ["Sursă", lead.source && esc(lead.source)],

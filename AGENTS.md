@@ -18,8 +18,8 @@
 ## Leads (D1)
 
 - Database `taxedrum`, binding `DB` (`wrangler.jsonc`); table `leads` created by `migrations/0001_leads.sql`.
-- Columns: `id`, `created`, `name`, `phone`, `email`, `availability`, `message`, `source`, `status`, `notes`.
-- `POST /api/lead` takes `name`, `phone_prefix` (default `+40`), `phone`, `email`, `availability`, `message`, `consent=1`, honeypot `website`. Phone or email required; validated via `validation.js`, phone stored normalized as E.164 (empty when omitted). With `Accept: application/json`: `200` `{ ok: true, redirect: "/merci" }`, bad input `400` `{ ok: false, message, errors }`, DB error `503` `{ ok: false, message }`. Without it: bad input -> `303 /?eroare=1#contact`, DB error -> `303 /?eroare=2#contact`, success -> `303 /merci`. Other methods -> `405`.
+- Columns: `id`, `created`, `name`, `phone`, `email`, `contact_method`, `availability`, `message`, `source`, `status`, `notes`.
+- `POST /api/lead` takes required `name`, `phone_prefix` (default `+40`), `phone`, `email`, `contact_method` (`Telefon`, `Mesaje`, `Email`), `consent=1`; optional `availability` (saved only when `contact_method=Telefon`), `message`; honeypot `website`. Validated via `validation.js`, phone stored normalized as E.164. With `Accept: application/json`: `200` `{ ok: true, redirect: "/merci" }`, bad input `400` `{ ok: false, message, errors }`, DB error `503` `{ ok: false, message }`. Without it: bad input -> `303 /?eroare=1#contact`, DB error -> `303 /?eroare=2#contact`, success -> `303 /merci`. Other methods -> `405`.
 - `source` = UTM/gclid/fbclid params from the `Referer` header.
 - Schema change: add `migrations/NNNN_name.sql`, then `npx wrangler d1 migrations apply taxedrum --local` and again with `--remote`.
 

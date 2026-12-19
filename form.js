@@ -9,8 +9,9 @@ import {
 const form = document.getElementById("lead-form");
 const alertBox = document.getElementById("form-alert");
 const submitBtn = document.getElementById("submit-btn");
-const contactGroup = document.getElementById("contact-group");
-const contactError = document.getElementById("contact-error");
+const contactMethodGroup = document.getElementById("contact-method-group");
+const contactMethodInputs = [...form.querySelectorAll('input[name="contact_method"]')];
+const availabilityField = document.getElementById("availability-field");
 const phonePrefix = document.getElementById("phone-prefix");
 const phoneInput = document.getElementById("phone");
 const phoneHint = document.getElementById("phone-hint");
@@ -20,11 +21,20 @@ const availabilityInput = document.getElementById("availability");
 const messageInput = document.getElementById("message");
 const consentInput = document.getElementById("consent");
 
-const FIELD_NAMES = ["name", "phone", "email", "availability", "message", "consent"];
+const FIELD_NAMES = [
+  "name",
+  "phone",
+  "email",
+  "contact_method",
+  "availability",
+  "message",
+  "consent",
+];
 const FIELD_CONTROLS = {
   name: nameInput,
   phone: phoneInput,
   email: emailInput,
+  contact_method: contactMethodInputs[0],
   availability: availabilityInput,
   message: messageInput,
   consent: consentInput,
@@ -33,6 +43,7 @@ const FIELD_ERRORS = {
   name: document.getElementById("name-error"),
   phone: document.getElementById("phone-error"),
   email: document.getElementById("email-error"),
+  contact_method: document.getElementById("contact-method-error"),
   availability: document.getElementById("availability-error"),
   message: document.getElementById("message-error"),
   consent: document.getElementById("consent-error"),
@@ -49,8 +60,21 @@ if (queryErr) {
   showAlert(
     queryErr === "2"
       ? "Nu am putut salva datele. Încearcă din nou sau sună-ne."
-      : "Verifică datele introduse: completează un telefon valid sau un email valid și bifează acordul."
+      : "Verifică datele introduse: completează numele, telefonul, emailul, metoda de contact și bifează acordul."
   );
+}
+
+function getContactMethod() {
+  const checked = contactMethodInputs.find((input) => input.checked);
+  return checked ? checked.value : "";
+}
+
+function updateAvailabilityVisibility() {
+  const isPhone = getContactMethod() === "Telefon";
+  availabilityField.hidden = !isPhone;
+  if (!isPhone) {
+    setFieldError("availability", "");
+  }
 }
 
 function updatePhoneHint() {
@@ -101,6 +125,7 @@ function readFormData() {
     phone_prefix: phonePrefix.value,
     phone: phoneInput.value,
     email: emailInput.value,
+    contact_method: getContactMethod(),
     availability: availabilityInput.value,
     message: messageInput.value,
     consent: consentInput.checked ? "1" : "",
@@ -118,8 +143,24 @@ function hideAlert() {
 }
 
 function setFieldError(field, message) {
-  const control = FIELD_CONTROLS[field];
   const errEl = FIELD_ERRORS[field];
+
+  if (field === "contact_method") {
+    if (message) {
+      contactMethodGroup.classList.add("is-invalid");
+      for (const input of contactMethodInputs) input.setAttribute("aria-invalid", "true");
+      errEl.textContent = message;
+      errEl.hidden = false;
+    } else {
+      contactMethodGroup.classList.remove("is-invalid");
+      for (const input of contactMethodInputs) input.removeAttribute("aria-invalid");
+      errEl.textContent = "";
+      errEl.hidden = true;
+    }
+    return;
+  }
+
+  const control = FIELD_CONTROLS[field];
   const wrapper = control.closest(".field");
 
   if (message) {
@@ -135,24 +176,7 @@ function setFieldError(field, message) {
   }
 }
 
-function setContactError(message) {
-  if (message) {
-    contactGroup.classList.add("is-invalid");
-    contactError.textContent = message;
-    contactError.hidden = false;
-    phoneInput.setAttribute("aria-invalid", "true");
-    emailInput.setAttribute("aria-invalid", "true");
-  } else {
-    contactGroup.classList.remove("is-invalid");
-    contactError.textContent = "";
-    contactError.hidden = true;
-    if (!FIELD_ERRORS.phone.textContent) phoneInput.removeAttribute("aria-invalid");
-    if (!FIELD_ERRORS.email.textContent) emailInput.removeAttribute("aria-invalid");
-  }
-}
-
 function hasAnyVisibleError() {
-  if (!contactError.hidden) return true;
   return FIELD_NAMES.some((field) => !FIELD_ERRORS[field].hidden);
 }
 
@@ -161,7 +185,6 @@ function maybeHideAlert() {
 }
 
 function clearAllErrors() {
-  setContactError("");
   for (const field of FIELD_NAMES) setFieldError(field, "");
   hideAlert();
 }
@@ -169,9 +192,6 @@ function clearAllErrors() {
 function applyErrors(errors, summary) {
   clearAllErrors();
 
-  if (errors.contact) {
-    setContactError(errors.contact);
-  }
   for (const field of FIELD_NAMES) {
     if (errors[field]) setFieldError(field, errors[field]);
   }
@@ -185,8 +205,8 @@ function applyErrors(errors, summary) {
   );
 
   let first = null;
-  for (const field of ["name", "phone", "email", "availability", "message", "consent"]) {
-    if (errors[field] || (field === "phone" && errors.contact)) {
+  for (const field of FIELD_NAMES) {
+    if (errors[field]) {
       first = FIELD_CONTROLS[field];
       break;
     }
@@ -202,26 +222,43 @@ function applyErrors(errors, summary) {
 
 function validateSingleField(field) {
   const data = readFormData();
-  if (field === "phone") {
+  if (field === "name") {
+    const trimmed = data.name.trim();
+    if (!trimmed) setFieldError("name", "Completează numele.");
+    else if (trimmed.length > MAX.name)
+      setFieldError("name", `Numele este prea lung (maxim ${MAX.name} de caractere).`);
+    else setFieldError("name", "");
+  } else if (field === "phone") {
     if (!data.phone.trim()) {
-      setFieldError("phone", "");
+      setFieldError("phone", "Completează numărul de telefon.");
       return;
     }
     const res = validatePhone(data.phone_prefix, data.phone);
     setFieldError("phone", res.ok ? "" : res.error);
   } else if (field === "email") {
     if (!data.email.trim()) {
-      setFieldError("email", "");
+      setFieldError("email", "Completează adresa de email.");
       return;
     }
     const res = validateEmail(data.email);
     setFieldError("email", res.ok ? "" : res.error);
+  } else if (field === "contact_method") {
+    setFieldError(
+      "contact_method",
+      data.contact_method ? "" : "Alege cum dorești să fii contactat."
+    );
   } else if (field === "consent") {
-    setFieldError("consent", data.consent === "1" ? "" : "Bifează acordul pentru a putea fi contactat.");
-  } else if (field === "name") {
-    setFieldError("name", data.name.trim().length > MAX.name ? `Numele este prea lung (maxim ${MAX.name} de caractere).` : "");
+    setFieldError(
+      "consent",
+      data.consent === "1" ? "" : "Bifează acordul pentru a putea fi contactat."
+    );
   } else if (field === "message") {
-    setFieldError("message", data.message.trim().length > MAX.message ? `Mesajul este prea lung (maxim ${MAX.message} de caractere).` : "");
+    setFieldError(
+      "message",
+      data.message.trim().length > MAX.message
+        ? `Mesajul este prea lung (maxim ${MAX.message} de caractere).`
+        : ""
+    );
   } else if (field === "availability") {
     setFieldError("availability", "");
   }
@@ -245,9 +282,6 @@ phonePrefix.addEventListener("change", () => {
 
 phoneInput.addEventListener("input", () => {
   syncInternationalPrefix(4);
-  if (!contactError.hidden && (phoneInput.value.trim() || emailInput.value.trim())) {
-    setContactError("");
-  }
   if (!FIELD_ERRORS.phone.hidden) {
     validateSingleField("phone");
   }
@@ -262,9 +296,6 @@ phoneInput.addEventListener("blur", () => {
 });
 
 emailInput.addEventListener("input", () => {
-  if (!contactError.hidden && (phoneInput.value.trim() || emailInput.value.trim())) {
-    setContactError("");
-  }
   if (!FIELD_ERRORS.email.hidden) {
     validateSingleField("email");
   }
@@ -283,6 +314,16 @@ nameInput.addEventListener("input", () => {
     maybeHideAlert();
   }
 });
+
+for (const input of contactMethodInputs) {
+  input.addEventListener("change", () => {
+    updateAvailabilityVisibility();
+    if (!FIELD_ERRORS.contact_method.hidden) {
+      validateSingleField("contact_method");
+      maybeHideAlert();
+    }
+  });
+}
 
 messageInput.addEventListener("input", () => {
   if (!FIELD_ERRORS.message.hidden) {
@@ -369,7 +410,9 @@ form.addEventListener("submit", async (event) => {
 });
 
 window.addEventListener("pageshow", () => {
+  updateAvailabilityVisibility();
   setSubmitting(false);
 });
 
 updatePhoneHint();
+updateAvailabilityVisibility();

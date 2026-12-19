@@ -93,6 +93,7 @@ async function handleLead(request, env) {
     phone_prefix: raw("phone_prefix"),
     phone: raw("phone"),
     email: raw("email"),
+    contact_method: raw("contact_method"),
     availability: raw("availability"),
     message: raw("message"),
     consent: raw("consent"),
@@ -115,13 +116,14 @@ async function handleLead(request, env) {
   const { lead } = result;
   try {
     await env.DB.prepare(
-      "INSERT INTO leads (created, name, phone, email, availability, message, source) VALUES (?, ?, ?, ?, ?, ?, ?)"
+      "INSERT INTO leads (created, name, phone, email, contact_method, availability, message, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
     )
       .bind(
         new Date().toISOString(),
         lead.name,
         lead.phone,
         lead.email,
+        lead.contact_method,
         lead.availability,
         lead.message,
         sourceFromReferer(request)
