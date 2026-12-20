@@ -51,6 +51,15 @@ const FIELD_ERRORS = {
 
 let submitting = false;
 const defaultSubmitLabel = submitBtn.textContent;
+const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function focusAndScroll(el) {
+  el.focus({ preventScroll: true });
+  el.scrollIntoView({
+    behavior: reducedMotionQuery.matches ? "auto" : "smooth",
+    block: "center",
+  });
+}
 
 form.noValidate = true;
 
@@ -200,8 +209,8 @@ function applyErrors(errors, summary) {
   showAlert(
     summary ||
       (count === 1
-        ? "Corectează câmpul marcat cu roșu și încearcă din nou."
-        : `Corectează cele ${count} câmpuri marcate cu roșu și încearcă din nou.`)
+        ? "Corectează câmpul cu eroare marcat mai jos și încearcă din nou."
+        : `Corectează cele ${count} câmpuri cu eroare marcate mai jos și încearcă din nou.`)
   );
 
   let first = null;
@@ -212,11 +221,9 @@ function applyErrors(errors, summary) {
     }
   }
   if (first) {
-    first.focus({ preventScroll: true });
-    first.scrollIntoView({ behavior: "smooth", block: "center" });
+    focusAndScroll(first);
   } else {
-    alertBox.focus({ preventScroll: true });
-    alertBox.scrollIntoView({ behavior: "smooth", block: "center" });
+    focusAndScroll(alertBox);
   }
 }
 
@@ -390,8 +397,7 @@ form.addEventListener("submit", async (event) => {
       (data && data.message) ||
         "Nu am putut trimite formularul acum. Datele tale au rămas în formular. Încearcă din nou sau sună-ne."
     );
-    alertBox.focus({ preventScroll: true });
-    alertBox.scrollIntoView({ behavior: "smooth", block: "center" });
+    focusAndScroll(alertBox);
     setSubmitting(false);
   } catch (err) {
     let msg;
@@ -403,8 +409,7 @@ form.addEventListener("submit", async (event) => {
       msg = "Nu am putut contacta serverul. Datele tale au rămas în formular. Încearcă din nou.";
     }
     showAlert(msg);
-    alertBox.focus({ preventScroll: true });
-    alertBox.scrollIntoView({ behavior: "smooth", block: "center" });
+    focusAndScroll(alertBox);
     setSubmitting(false);
   } finally {
     clearTimeout(timeout);

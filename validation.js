@@ -332,8 +332,8 @@ export function validateLead(input) {
   if (count > 0) {
     const summary =
       count === 1
-        ? "Corectează câmpul marcat cu roșu și încearcă din nou."
-        : `Corectează cele ${count} câmpuri marcate cu roșu și încearcă din nou.`;
+        ? "Corectează câmpul cu eroare marcat mai jos și încearcă din nou."
+        : `Corectează cele ${count} câmpuri cu eroare marcate mai jos și încearcă din nou.`;
     return { ok: false, errors, summary };
   }
 

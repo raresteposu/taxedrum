@@ -31,9 +31,9 @@
       <div class="container hero-grid">
         <div>
           <h1 id="hero-title">Taxe de drum, carburant și recuperare TVA în Europa.</h1>
-          <p class="hero-lead">Emitere de aparate OBU, viniete naționale, carduri de carburant și rezervări de feribot, pentru firme de transport și șoferi individuali.</p>
+          <p class="hero-lead">Aparate de bord pentru taxe de drum (OBU), viniete naționale, carduri de carburant și rezervări de feribot, pentru firme de transport și șoferi individuali.</p>
           <div class="hero-actions">
-            <a class="btn-on-dark" href="#contact">Solicită o ofertă</a>
+            <a class="btn-on-dark" href="#contact">Cere ofertă</a>
             <a class="link-on-dark" href="#servicii">Vezi serviciile</a>
           </div>
         </div>
@@ -72,7 +72,7 @@
               <h3>Aparate de taxare Europa (OBU / EETS)</h3>
               <span class="service-scope">Flote și camioane &gt; 3,5t</span>
             </div>
-            <p>Un singur dispozitiv pe parbriz pentru autostrăzile cu taxă din Europa. Taxele se înregistrează automat pe vehicul și intră pe aceeași factură.</p>
+            <p>Un singur aparat de bord pentru rețeaua europeană de taxare electronică (EETS). Taxele se înregistrează automat pe vehicul și intră pe aceeași factură.</p>
           </article>
 
           <article class="service-row">
@@ -115,17 +115,17 @@
         <h2 id="cum-lucram-title">Cum lucrăm</h2>
         <ol class="steps-list">
           <li>
-            <span class="step-num">1.</span>
+            <span class="step-num" aria-hidden="true">1.</span>
             <h3>Trimiți rutele și vehiculele</h3>
             <p>Completezi formularul de mai jos cu tipul vehiculelor, țările tranzitate și serviciile dorite.</p>
           </li>
           <li>
-            <span class="step-num">2.</span>
+            <span class="step-num" aria-hidden="true">2.</span>
             <h3>Primești condițiile exacte</h3>
             <p>Revenim prin telefon, mesaje sau email cu tarifele, comisioanele și documentele necesare.</p>
           </li>
           <li>
-            <span class="step-num">3.</span>
+            <span class="step-num" aria-hidden="true">3.</span>
             <h3>Activare și facturare</h3>
             <p>După confirmare, emitem vinietele, cardurile sau aparatele OBU și le punem în lucru.</p>
           </li>
@@ -146,7 +146,7 @@
             </div>
             <div>
               <dt>Email</dt>
-              <dd>[email]</dd>
+              <dd><a href="mailto:">[email]</a></dd>
             </div>
           </dl>
         </div>
@@ -157,13 +157,13 @@
 
           <form id="lead-form" action="/api/lead" method="post">
             <div class="field" data-field="name">
-              <label for="name">Nume <span class="req">*</span></label>
+              <label for="name">Nume <span class="req" aria-hidden="true">*</span></label>
               <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="name-error">
               <p class="field-error" id="name-error" hidden></p>
             </div>
 
             <div class="field" data-field="phone">
-              <label for="phone">Telefon <span class="req">*</span></label>
+              <label for="phone">Telefon <span class="req" aria-hidden="true">*</span></label>
               <div class="phone-row">
                 <select id="phone-prefix" name="phone_prefix" aria-label="Prefix țară" autocomplete="tel-country-code">
                   <option value="+40" selected>RO +40</option>
@@ -201,13 +201,13 @@
             </div>
 
             <div class="field" data-field="email">
-              <label for="email">Email <span class="req">*</span></label>
+              <label for="email">Email <span class="req" aria-hidden="true">*</span></label>
               <input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" placeholder="nume@exemplu.ro" required aria-describedby="email-error">
               <p class="field-error" id="email-error" hidden></p>
             </div>
 
             <fieldset id="contact-method-group" class="contact-group" aria-describedby="contact-method-error">
-              <legend>Cum doriți să fiți contactat? <span class="req">*</span></legend>
+              <legend>Cum dorești să fii contactat? <span class="req" aria-hidden="true">*</span></legend>
               <div class="radio-group">
                 <label class="radio-option">
                   <input type="radio" name="contact_method" value="Telefon" required>
@@ -226,7 +226,7 @@
             </fieldset>
 
             <div class="field" id="availability-field" data-field="availability">
-              <label for="availability">Când puteți fi contactat? <span class="opt">(opțional)</span></label>
+              <label for="availability">Când poți fi contactat? <span class="opt">(opțional)</span></label>
               <select id="availability" name="availability" aria-describedby="availability-error">
                 <option value="">Oricând</option>
                 <option value="Dimineață">Dimineață</option>
@@ -245,7 +245,7 @@
 
             <div class="field check" data-field="consent">
               <input id="consent" name="consent" type="checkbox" value="1" required aria-describedby="consent-hint consent-error">
-              <label for="consent">Am citit <a href="/confidentialitate" target="_blank" rel="noopener">Politica de confidențialitate</a> și accept <a href="/termeni" target="_blank" rel="noopener">Termenii și condițiile</a>. <span class="req">*</span></label>
+              <label for="consent">Am citit <a href="/confidentialitate" target="_blank" rel="noopener">Politica de confidențialitate</a> și accept <a href="/termeni" target="_blank" rel="noopener">Termenii și condițiile</a>. <span class="req" aria-hidden="true">*</span></label>
               <p class="hint" id="consent-hint">Datele sunt folosite doar pentru a răspunde solicitării tale, fără mesaje promoționale.</p>
               <p class="field-error" id="consent-error" hidden></p>
             </div>
