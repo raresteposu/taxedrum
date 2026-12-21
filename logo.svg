@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Taxedrum">
+  <rect x="11.2" y="9.8" width="15.0" height="10.2" rx="2.5" fill="#005293" transform="rotate(-10 18.7 14.9)"/>
+  <path d="M4.2 14.4 L8.4 13.7" fill="none" stroke="#14181f" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M2.8 18.8 L8.0 17.9" fill="none" stroke="#14181f" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M4.6 25.4 Q16.2 24.4 27.8 25.6" fill="none" stroke="#14181f" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M23.0 5.4 Q26.6 5.2 28.2 8.4" fill="none" stroke="#14181f" stroke-width="2.1" stroke-linecap="round"/>
+</svg>

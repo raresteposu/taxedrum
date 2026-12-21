@@ -13,7 +13,16 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="/">TAXEDRUM</a>
+      <a class="brand" href="/">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+          <rect x="11.2" y="9.8" width="15.0" height="10.2" rx="2.5" fill="#005293" transform="rotate(-10 18.7 14.9)"/>
+          <path d="M4.2 14.4 L8.4 13.7" fill="none" stroke="#14181f" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M2.8 18.8 L8.0 17.9" fill="none" stroke="#14181f" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M4.6 25.4 Q16.2 24.4 27.8 25.6" fill="none" stroke="#14181f" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M23.0 5.4 Q26.6 5.2 28.2 8.4" fill="none" stroke="#14181f" stroke-width="2.1" stroke-linecap="round"/>
+        </svg>
+        <span>TAXEDRUM</span>
+      </a>
 
       <nav class="header-nav" aria-label="Navigare principală">
         <div class="nav-links">
@@ -28,14 +37,20 @@
 
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="container hero-grid">
-        <div>
-          <h1 id="hero-title">Taxe de drum, carburant și recuperare TVA în Europa.</h1>
-          <p class="hero-lead">Aparate de bord pentru taxe de drum (OBU), viniete naționale, carduri de carburant și rezervări de feribot, pentru firme de transport și șoferi individuali.</p>
-          <div class="hero-actions">
-            <a class="btn-on-dark" href="#contact">Cere ofertă</a>
-            <a class="link-on-dark" href="#servicii">Vezi serviciile</a>
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <h1 id="hero-title">Taxe de drum, carburant și TVA. Fără hârțogărie.</h1>
+            <p class="hero-lead">Ne spui rutele și câte mașini ai. Comparăm neutru opțiunile pentru aparate OBU, viniete, carduri de carburant și recuperare TVA, ca să alegi ce iese bine la cost.</p>
+            <div class="hero-actions">
+              <a class="btn-primary" href="#contact">Cere o recomandare</a>
+              <a class="link-quiet" href="#servicii">Vezi serviciile</a>
+            </div>
           </div>
+
+          <figure class="hero-art">
+            <img src="/img/hero-truck.webp" alt="Ilustrație editorială: șofer de camion zâmbitor care aruncă pe geam foi de birocrație, conducând pe un drum liber." width="1200" height="675">
+          </figure>
         </div>
 
         <dl class="hero-specs" aria-label="Rezumat servicii">
@@ -44,16 +59,16 @@
             <dd>România și Uniunea Europeană</dd>
           </div>
           <div>
-            <dt>Clienți</dt>
-            <dd>Flote comerciale și șoferi individuali</dd>
+            <dt>Flote</dt>
+            <dd>De la 1 mașină la flote mari</dd>
           </div>
           <div>
             <dt>Servicii</dt>
             <dd>OBU, viniete, carburant, TVA, feribot</dd>
           </div>
           <div>
-            <dt>Evidență</dt>
-            <dd>Facturare centralizată pe vehicul</dd>
+            <dt>Rolul nostru</dt>
+            <dd>Comparăm neutru, fără obligații</dd>
           </div>
         </dl>
       </div>
@@ -68,14 +83,16 @@
 
         <div class="service-list">
           <article class="service-row">
+            <span class="service-idx" aria-hidden="true">01</span>
             <div class="service-name">
               <h3>Aparate de taxare Europa (OBU / EETS)</h3>
               <span class="service-scope">Flote și camioane &gt; 3,5t</span>
             </div>
-            <p>Un singur aparat de bord pentru rețeaua europeană de taxare electronică (EETS). Taxele se înregistrează automat pe vehicul și intră pe aceeași factură.</p>
+            <p>Un singur aparat de bord pentru rețeaua europeană de taxare electronică. Verificăm din timp ce echipament acoperă atât integrarea OBU pe TollRo, cât și rutele tale externe.</p>
           </article>
 
           <article class="service-row">
+            <span class="service-idx" aria-hidden="true">02</span>
             <div class="service-name">
               <h3>Viniete și taxe naționale</h3>
               <span class="service-scope">Autoturisme, dube și camioane</span>
@@ -84,6 +101,7 @@
           </article>
 
           <article class="service-row">
+            <span class="service-idx" aria-hidden="true">03</span>
             <div class="service-name">
               <h3>Carduri de carburant</h3>
               <span class="service-scope">Flote comerciale</span>
@@ -92,6 +110,7 @@
           </article>
 
           <article class="service-row">
+            <span class="service-idx" aria-hidden="true">04</span>
             <div class="service-name">
               <h3>Recuperare TVA și accize</h3>
               <span class="service-scope">Transport internațional</span>
@@ -100,6 +119,7 @@
           </article>
 
           <article class="service-row">
+            <span class="service-idx" aria-hidden="true">05</span>
             <div class="service-name">
               <h3>Feribot, poduri și tuneluri</h3>
               <span class="service-scope">Rute europene</span>
@@ -115,19 +135,34 @@
         <h2 id="cum-lucram-title">Cum lucrăm</h2>
         <ol class="steps-list">
           <li>
-            <span class="step-num" aria-hidden="true">1.</span>
-            <h3>Trimiți rutele și vehiculele</h3>
-            <p>Completezi formularul de mai jos cu tipul vehiculelor, țările tranzitate și serviciile dorite.</p>
+            <div class="step-spot">
+              <img src="/img/spot-routes.webp" alt="" width="640" height="480" loading="lazy">
+            </div>
+            <div class="step-body">
+              <span class="step-num" aria-hidden="true">1.</span>
+              <h3>Trimiți rutele și vehiculele</h3>
+              <p>Completezi formularul de mai jos cu tipul vehiculelor, țările tranzitate și serviciile dorite.</p>
+            </div>
           </li>
           <li>
-            <span class="step-num" aria-hidden="true">2.</span>
-            <h3>Primești condițiile exacte</h3>
-            <p>Revenim prin telefon, mesaje sau email cu tarifele, comisioanele și documentele necesare.</p>
+            <div class="step-spot">
+              <img src="/img/spot-compare.webp" alt="" width="640" height="498" loading="lazy">
+            </div>
+            <div class="step-body">
+              <span class="step-num" aria-hidden="true">2.</span>
+              <h3>Primești condițiile exacte</h3>
+              <p>Revenim prin telefon, mesaje sau email cu tarifele, comisioanele și documentele necesare.</p>
+            </div>
           </li>
           <li>
-            <span class="step-num" aria-hidden="true">3.</span>
-            <h3>Activare și facturare</h3>
-            <p>După confirmare, emitem vinietele, cardurile sau aparatele OBU și le punem în lucru.</p>
+            <div class="step-spot">
+              <img src="/img/spot-barrier.webp" alt="" width="640" height="479" loading="lazy">
+            </div>
+            <div class="step-body">
+              <span class="step-num" aria-hidden="true">3.</span>
+              <h3>Activare și facturare</h3>
+              <p>După confirmare, emitem vinietele, cardurile sau aparatele OBU și le punem în lucru.</p>
+            </div>
           </li>
         </ol>
       </div>
@@ -266,7 +301,16 @@
     <div class="container">
       <div class="footer-top">
         <div class="footer-brand">
-          <a class="brand" href="/">TAXEDRUM</a>
+          <a class="brand" href="/">
+            <svg class="brand-mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+              <rect x="11.2" y="9.8" width="15.0" height="10.2" rx="2.5" fill="#ffffff" transform="rotate(-10 18.7 14.9)"/>
+              <path d="M4.2 14.4 L8.4 13.7" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M2.8 18.8 L8.0 17.9" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M4.6 25.4 Q16.2 24.4 27.8 25.6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M23.0 5.4 Q26.6 5.2 28.2 8.4" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+            </svg>
+            <span>TAXEDRUM</span>
+          </a>
           <p>Taxe de drum, viniete, carduri de carburant și recuperare TVA pentru România și Europa.</p>
         </div>
 

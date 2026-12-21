@@ -10,8 +10,10 @@
 - `admin.js`: server-rendered dashboard (no framework, no build step).
 - `validation.js`: shared ES module (used by `worker.js` and `form.js`) for phone prefix normalization, email/lead checks, and Romanian error messages.
 - `form.js`: progressive form controller (inline red errors, prefix auto-sync, JSON fetch keeping values on error).
-- `style.css`: flat shared stylesheet (solid navy `#0f1f33`, white canvas, `#f5f5f2` band, cobalt `#005293`, form error states).
-- `favicon.svg`: flat navy/white/cobalt monogram favicon.
+- `style.css`: flat shared stylesheet (warm paper `#f5f5f2` header/hero/steps, white canvas `#ffffff` services/contact/legal, solid matte navy `#0f1f33` footer, cobalt `#005293`, self-hosted `Barlow` display font, form error states).
+- `logo.svg` / `favicon.svg`: locked tilted cobalt OBU pass monogram (`05-cobalt-pass`).
+- `fonts/`: self-hosted SIL OFL `Barlow-SemiBold.woff2` and `Barlow-Bold.woff2` (full Romanian comma-below glyphs).
+- `img/`: paper-normalized lossless WebP editorial cartoons (`hero-truck.webp`, `spot-routes.webp`, `spot-compare.webp`, `spot-barrier.webp`) blended via `mix-blend-mode: multiply`.
 - `index.html`, `merci.html`, `404.html`, `confidentialitate.html`, `termeni.html`: landing page + form, thank-you page, not-found page, privacy policy, terms.
 - `migrations/`: D1 SQL migrations.
 - `.assetsignore`: excludes worker code, migrations and docs from being served (`validation.js` stays served for `form.js`).
@@ -22,7 +24,7 @@
 - Zero em dashes (U+2014) anywhere in `site/` (HTML, JS, worker errors, titles, meta). Use `|` in titles, `-` for ranges/routes, periods or commas in text.
 - Flat industrial/editorial UI: solid matte surfaces only. No CSS gradients, glows, shadows, `backdrop-filter`, pill badges/chips, all-caps eyebrows, bento cards, icon boxes, hover lifts, or `"Inter"`. Max `border-radius: 4px`.
 - Concrete Romanian copy: no AI buzzwords, triads, or trailing filler clauses.
-- Zero third-party requests, fonts, CDNs, or tracking scripts.
+- Zero third-party requests, CDNs, or tracking scripts (all fonts and illustrations are self-hosted in `fonts/` and `img/`).
 
 ## Leads (D1)
 
