@@ -2,12 +2,49 @@ export const MAX = {
   name: 100,
   phone: 30,
   email: 200,
-  availability: 30,
+  availability: 40,
   message: 1000,
   source: 300,
 };
 
-export const AVAILABILITIES = ["Dimineață", "La prânz", "După-amiază", "Seara"];
+export const AVAILABILITY_MODES = ["oricand", "custom"];
+export const AVAILABILITY_DAYS = ["Luni-Vineri", "Luni-Duminică"];
+export const AVAILABILITY_FROM_HOURS = [
+  "06:00",
+  "07:00",
+  "08:00",
+  "09:00",
+  "10:00",
+  "11:00",
+  "12:00",
+  "13:00",
+  "14:00",
+  "15:00",
+  "16:00",
+  "17:00",
+  "18:00",
+  "19:00",
+  "20:00",
+  "21:00",
+];
+export const AVAILABILITY_TO_HOURS = [
+  "07:00",
+  "08:00",
+  "09:00",
+  "10:00",
+  "11:00",
+  "12:00",
+  "13:00",
+  "14:00",
+  "15:00",
+  "16:00",
+  "17:00",
+  "18:00",
+  "19:00",
+  "20:00",
+  "21:00",
+  "22:00",
+];
 
 export const CONTACT_METHODS = ["Telefon", "Mesaje", "Email"];
 
@@ -274,6 +311,29 @@ export function validateEmail(rawEmail) {
   return { ok: true, value: email };
 }
 
+export function validateAvailability({ mode, days, from, to }) {
+  const m = String(mode ?? "").trim() || "oricand";
+  if (!AVAILABILITY_MODES.includes(m)) {
+    return { ok: false, error: "Alege o opțiune validă pentru intervalul de contact." };
+  }
+  if (m === "oricand") {
+    return { ok: true, value: "" };
+  }
+  const d = String(days ?? "").trim();
+  const f = String(from ?? "").trim();
+  const t = String(to ?? "").trim();
+  if (!AVAILABILITY_DAYS.includes(d)) {
+    return { ok: false, error: "Alege zilele disponibile (Luni-Vineri sau Luni-Duminică)." };
+  }
+  if (!AVAILABILITY_FROM_HOURS.includes(f) || !AVAILABILITY_TO_HOURS.includes(t)) {
+    return { ok: false, error: "Selectează un interval orar valid." };
+  }
+  if (f >= t) {
+    return { ok: false, error: "Ora de final trebuie să fie după ora de început." };
+  }
+  return { ok: true, value: `${d}, ${f}-${t}` };
+}
+
 export function validateLead(input) {
   const errors = {};
   const name = String(input?.name ?? "").trim();
@@ -281,7 +341,6 @@ export function validateLead(input) {
   const phoneRaw = String(input?.phone ?? "").trim();
   const emailRaw = String(input?.email ?? "").trim();
   const contactMethod = String(input?.contact_method ?? "").trim();
-  const availability = String(input?.availability ?? "").trim();
   const message = String(input?.message ?? "").trim();
   const consent = String(input?.consent ?? "").trim();
 
@@ -315,9 +374,16 @@ export function validateLead(input) {
     errors.contact_method = "Alege o metodă de contact validă.";
   }
 
-  const effectiveAvailability = contactMethod === "Telefon" ? availability : "";
-  if (effectiveAvailability && !AVAILABILITIES.includes(effectiveAvailability)) {
-    errors.availability = "Selectează o opțiune validă din listă.";
+  let effectiveAvailability = "";
+  if (contactMethod === "Telefon") {
+    const availRes = validateAvailability({
+      mode: input?.availability_mode,
+      days: input?.availability_days,
+      from: input?.availability_from,
+      to: input?.availability_to,
+    });
+    if (!availRes.ok) errors.availability = availRes.error;
+    else effectiveAvailability = availRes.value;
   }
 
   if (message.length > MAX.message) {

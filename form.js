@@ -2,6 +2,7 @@ import {
   validateLead,
   validatePhone,
   validateEmail,
+  validateAvailability,
   splitInternationalPhone,
   MAX,
 } from "./validation.js";
@@ -12,12 +13,16 @@ const submitBtn = document.getElementById("submit-btn");
 const contactMethodGroup = document.getElementById("contact-method-group");
 const contactMethodInputs = [...form.querySelectorAll('input[name="contact_method"]')];
 const availabilityField = document.getElementById("availability-field");
+const availabilityModeInputs = [...form.querySelectorAll('input[name="availability_mode"]')];
+const availabilityCustom = document.getElementById("availability-custom");
+const availabilityDays = document.getElementById("availability-days");
+const availabilityFrom = document.getElementById("availability-from");
+const availabilityTo = document.getElementById("availability-to");
 const phonePrefix = document.getElementById("phone-prefix");
 const phoneInput = document.getElementById("phone");
 const phoneHint = document.getElementById("phone-hint");
 const emailInput = document.getElementById("email");
 const nameInput = document.getElementById("name");
-const availabilityInput = document.getElementById("availability");
 const messageInput = document.getElementById("message");
 const consentInput = document.getElementById("consent");
 
@@ -35,7 +40,7 @@ const FIELD_CONTROLS = {
   phone: phoneInput,
   email: emailInput,
   contact_method: contactMethodInputs[0],
-  availability: availabilityInput,
+  availability: availabilityTo,
   message: messageInput,
   consent: consentInput,
 };
@@ -78,10 +83,17 @@ function getContactMethod() {
   return checked ? checked.value : "";
 }
 
+function getAvailabilityMode() {
+  const checked = availabilityModeInputs.find((input) => input.checked);
+  return checked ? checked.value : "oricand";
+}
+
 function updateAvailabilityVisibility() {
   const isPhone = getContactMethod() === "Telefon";
+  const isCustom = getAvailabilityMode() === "custom";
   availabilityField.hidden = !isPhone;
-  if (!isPhone) {
+  availabilityCustom.hidden = !isCustom;
+  if (!isPhone || !isCustom) {
     setFieldError("availability", "");
   }
 }
@@ -90,15 +102,18 @@ function updatePhoneHint() {
   const prefix = phonePrefix.value;
   if (prefix === "+40") {
     phoneInput.placeholder = "0712 345 678";
-    phoneHint.textContent = "9 cifre fără 0 sau 10 cifre cu 0 în față.";
+    phoneHint.textContent = "";
+    phoneHint.hidden = true;
     phoneInput.autocomplete = "tel-national";
   } else if (prefix === "other") {
     phoneInput.placeholder = "+352 621 123 456";
     phoneHint.textContent = "Include prefixul țării cu + la început.";
+    phoneHint.hidden = false;
     phoneInput.autocomplete = "tel";
   } else {
     phoneInput.placeholder = "număr de telefon";
     phoneHint.textContent = `Numărul local pentru ${prefix} (fără prefix).`;
+    phoneHint.hidden = false;
     phoneInput.autocomplete = "tel-national";
   }
 }
@@ -135,7 +150,10 @@ function readFormData() {
     phone: phoneInput.value,
     email: emailInput.value,
     contact_method: getContactMethod(),
-    availability: availabilityInput.value,
+    availability_mode: getAvailabilityMode(),
+    availability_days: availabilityDays.value,
+    availability_from: availabilityFrom.value,
+    availability_to: availabilityTo.value,
     message: messageInput.value,
     consent: consentInput.checked ? "1" : "",
   };
@@ -163,6 +181,26 @@ function setFieldError(field, message) {
     } else {
       contactMethodGroup.classList.remove("is-invalid");
       for (const input of contactMethodInputs) input.removeAttribute("aria-invalid");
+      errEl.textContent = "";
+      errEl.hidden = true;
+    }
+    return;
+  }
+
+  if (field === "availability") {
+    if (message) {
+      availabilityField.classList.add("is-invalid");
+      if (getAvailabilityMode() === "custom") {
+        availabilityFrom.setAttribute("aria-invalid", "true");
+        availabilityTo.setAttribute("aria-invalid", "true");
+      }
+      errEl.textContent = message;
+      errEl.hidden = false;
+    } else {
+      availabilityField.classList.remove("is-invalid");
+      availabilityDays.removeAttribute("aria-invalid");
+      availabilityFrom.removeAttribute("aria-invalid");
+      availabilityTo.removeAttribute("aria-invalid");
       errEl.textContent = "";
       errEl.hidden = true;
     }
@@ -269,7 +307,17 @@ function validateSingleField(field) {
         : ""
     );
   } else if (field === "availability") {
-    setFieldError("availability", "");
+    if (data.contact_method !== "Telefon") {
+      setFieldError("availability", "");
+      return;
+    }
+    const res = validateAvailability({
+      mode: data.availability_mode,
+      days: data.availability_days,
+      from: data.availability_from,
+      to: data.availability_to,
+    });
+    setFieldError("availability", res.ok ? "" : res.error);
   }
 }
 
@@ -341,12 +389,24 @@ messageInput.addEventListener("input", () => {
   }
 });
 
-availabilityInput.addEventListener("change", () => {
-  if (!FIELD_ERRORS.availability.hidden) {
-    validateSingleField("availability");
-    maybeHideAlert();
-  }
-});
+for (const input of availabilityModeInputs) {
+  input.addEventListener("change", () => {
+    updateAvailabilityVisibility();
+    if (!FIELD_ERRORS.availability.hidden) {
+      validateSingleField("availability");
+      maybeHideAlert();
+    }
+  });
+}
+
+for (const select of [availabilityDays, availabilityFrom, availabilityTo]) {
+  select.addEventListener("change", () => {
+    if (getAvailabilityMode() === "custom") {
+      validateSingleField("availability");
+      maybeHideAlert();
+    }
+  });
+}
 
 consentInput.addEventListener("change", () => {
   if (!FIELD_ERRORS.consent.hidden) {

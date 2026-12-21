@@ -29,7 +29,6 @@
           <a href="#servicii">Servicii</a>
           <a href="#cum-lucram">Cum lucrăm</a>
         </div>
-        <a class="header-phone" href="tel:+40775348365">+40 775 348 365</a>
         <a class="nav-cta" href="#contact">Cere ofertă</a>
       </nav>
     </div>
@@ -231,7 +230,7 @@
                 </select>
                 <input id="phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" maxlength="25" placeholder="0712 345 678" required aria-describedby="phone-hint phone-error">
               </div>
-              <p class="hint" id="phone-hint">9 cifre fără 0 sau 10 cifre cu 0 în față.</p>
+              <p class="hint" id="phone-hint" hidden></p>
               <p class="field-error" id="phone-error" hidden></p>
             </div>
 
@@ -260,17 +259,73 @@
               <p class="field-error" id="contact-method-error" hidden></p>
             </fieldset>
 
-            <div class="field" id="availability-field" data-field="availability">
-              <label for="availability">Când poți fi contactat? <span class="opt">(opțional)</span></label>
-              <select id="availability" name="availability" aria-describedby="availability-error">
-                <option value="">Oricând</option>
-                <option value="Dimineață">Dimineață</option>
-                <option value="La prânz">La prânz</option>
-                <option value="După-amiază">După-amiază</option>
-                <option value="Seara">Seara</option>
-              </select>
+            <fieldset class="contact-group availability-field" id="availability-field" data-field="availability" aria-describedby="availability-error">
+              <legend>Când poți fi contactat? <span class="opt">(opțional)</span></legend>
+              <div class="radio-group">
+                <label class="radio-option">
+                  <input type="radio" name="availability_mode" value="oricand" checked>
+                  <span>Oricând</span>
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="availability_mode" value="custom">
+                  <span>Interval personalizat</span>
+                </label>
+              </div>
+              <div class="availability-custom" id="availability-custom">
+                <div class="availability-days">
+                  <label for="availability-days">Zile</label>
+                  <select id="availability-days" name="availability_days">
+                    <option value="Luni-Vineri" selected>Luni-Vineri</option>
+                    <option value="Luni-Duminică">Luni-Duminică</option>
+                  </select>
+                </div>
+                <div class="availability-time-row">
+                  <div class="availability-time">
+                    <label for="availability-from">De la ora</label>
+                    <select id="availability-from" name="availability_from">
+                      <option value="06:00">06:00</option>
+                      <option value="07:00">07:00</option>
+                      <option value="08:00">08:00</option>
+                      <option value="09:00" selected>09:00</option>
+                      <option value="10:00">10:00</option>
+                      <option value="11:00">11:00</option>
+                      <option value="12:00">12:00</option>
+                      <option value="13:00">13:00</option>
+                      <option value="14:00">14:00</option>
+                      <option value="15:00">15:00</option>
+                      <option value="16:00">16:00</option>
+                      <option value="17:00">17:00</option>
+                      <option value="18:00">18:00</option>
+                      <option value="19:00">19:00</option>
+                      <option value="20:00">20:00</option>
+                      <option value="21:00">21:00</option>
+                    </select>
+                  </div>
+                  <div class="availability-time">
+                    <label for="availability-to">Până la ora</label>
+                    <select id="availability-to" name="availability_to">
+                      <option value="07:00">07:00</option>
+                      <option value="08:00">08:00</option>
+                      <option value="09:00">09:00</option>
+                      <option value="10:00">10:00</option>
+                      <option value="11:00">11:00</option>
+                      <option value="12:00">12:00</option>
+                      <option value="13:00">13:00</option>
+                      <option value="14:00">14:00</option>
+                      <option value="15:00">15:00</option>
+                      <option value="16:00">16:00</option>
+                      <option value="17:00">17:00</option>
+                      <option value="18:00" selected>18:00</option>
+                      <option value="19:00">19:00</option>
+                      <option value="20:00">20:00</option>
+                      <option value="21:00">21:00</option>
+                      <option value="22:00">22:00</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
               <p class="field-error" id="availability-error" hidden></p>
-            </div>
+            </fieldset>
 
             <div class="field" data-field="message">
               <label for="message">Mesaj <span class="opt">(opțional)</span></label>
@@ -300,9 +355,30 @@
   <footer class="site-footer">
     <div class="container">
       <div class="footer-top">
-        <div class="footer-brand">
+        <div class="footer-contact">
+          <p class="footer-label">Contact</p>
+          <a href="mailto:contact@taxedrum.com">contact@taxedrum.com</a>
+          <a href="tel:+40775348365">+40 775 348 365</a>
+        </div>
+
+        <nav class="footer-nav" aria-label="Navigare footer">
+          <p class="footer-label">Pagini</p>
+          <a href="#servicii">Servicii</a>
+          <a href="#cum-lucram">Cum lucrăm</a>
+          <a href="#contact">Cere ofertă</a>
+        </nav>
+
+        <nav class="footer-nav" aria-label="Linkuri legale">
+          <p class="footer-label">Legal</p>
+          <a href="/confidentialitate">Politica de confidențialitate</a>
+          <a href="/termeni">Termeni și condiții</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-legal">
           <a class="brand" href="/">
-            <svg class="brand-mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+            <svg class="brand-mark" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
               <rect x="11.2" y="9.8" width="15.0" height="10.2" rx="2.5" fill="#ffffff" transform="rotate(-10 18.7 14.9)"/>
               <path d="M4.2 14.4 L8.4 13.7" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
               <path d="M2.8 18.8 L8.0 17.9" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
@@ -311,22 +387,8 @@
             </svg>
             <span>TAXEDRUM</span>
           </a>
-          <p>Taxe de drum, viniete, carduri de carburant și recuperare TVA pentru România și Europa.</p>
-        </div>
-
-        <nav class="footer-links" aria-label="Linkuri utile și legale">
-          <a href="#servicii">Servicii</a>
-          <a href="#cum-lucram">Cum lucrăm</a>
-          <a href="#contact">Cere ofertă</a>
-          <a href="/confidentialitate">Politica de confidențialitate</a>
-          <a href="/termeni">Termeni și condiții</a>
-        </nav>
-      </div>
-
-      <div class="footer-bottom">
-        <div class="footer-legal">
           <p>AUTO R.M.T. SRL · CUI 16892348 · Nr. Reg. Com. J32/1631/2004 · EUID: ROONRC.J32/1631/2004 · Capital social: 210 lei</p>
-          <p>Sediu: Str. Sabin Bălașa nr. 3, Sat Șelimbăr, Com. Șelimbăr, Jud. Sibiu, 557260 · Tel: <a href="tel:+40775348365">+40 775 348 365</a> · Email: <a href="mailto:contact@taxedrum.com">contact@taxedrum.com</a></p>
+          <p>Sediu: Str. Sabin Bălașa nr. 3, Sat Șelimbăr, Com. Șelimbăr, Jud. Sibiu, 557260</p>
         </div>
         <a class="anpc-sal" href="https://reclamatiisal.anpc.ro" target="_blank" rel="noopener noreferrer">
           <img src="/img/anpc-sal.svg" alt="ANPC - Soluționarea Alternativă a Litigiilor" width="250" height="50" loading="lazy">

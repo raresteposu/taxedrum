@@ -96,7 +96,10 @@ async function handleLead(request, env) {
     phone: raw("phone"),
     email: raw("email"),
     contact_method: raw("contact_method"),
-    availability: raw("availability"),
+    availability_mode: raw("availability_mode"),
+    availability_days: raw("availability_days"),
+    availability_from: raw("availability_from"),
+    availability_to: raw("availability_to"),
     message: raw("message"),
     consent: raw("consent"),
   });
