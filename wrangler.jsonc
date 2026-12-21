@@ -17,8 +17,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "taxedrum",
-      "database_id": "53428448-8ef8-428d-8dbf-a2fea82ce9ba",
+      "database_name": "taxedrum-eu",
+      "database_id": "745177cb-a7f2-458b-8402-8faa762b896d",
       "migrations_dir": "migrations"
     }
   ]

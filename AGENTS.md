@@ -28,11 +28,11 @@
 
 ## Leads (D1)
 
-- Database `taxedrum`, binding `DB` (`wrangler.jsonc`); table `leads` created by `migrations/0001_leads.sql`.
+- Database `taxedrum-eu` (`--jurisdiction eu`), binding `DB` (`wrangler.jsonc`); table `leads` created by `migrations/0001_leads.sql`.
 - Columns: `id`, `created`, `name`, `phone`, `email`, `contact_method`, `availability`, `message`, `source`, `status`, `notes`.
 - `POST /api/lead` takes required `name`, `phone_prefix` (default `+40`), `phone`, `email`, `contact_method` (`Telefon`, `Mesaje`, `Email`), `consent=1`; optional `availability` (saved only when `contact_method=Telefon`), `message`; honeypot `website`. Validated via `validation.js`, phone stored normalized as E.164. With `Accept: application/json`: `200` `{ ok: true, redirect: "/merci" }`, bad input `400` `{ ok: false, message, errors }`, DB error `503` `{ ok: false, message }`. Without it: bad input -> `303 /?eroare=1#contact`, DB error -> `303 /?eroare=2#contact`, success -> `303 /merci`. Other methods -> `405`.
 - `source` = UTM/gclid/fbclid params from the `Referer` header.
-- Schema change: add `migrations/NNNN_name.sql`, then `npx wrangler d1 migrations apply taxedrum --local` and again with `--remote`.
+- Schema change: add `migrations/NNNN_name.sql`, then `npx wrangler d1 migrations apply taxedrum-eu --local` and again with `--remote`.
 
 ## Admin
 
@@ -41,4 +41,9 @@
 - Status values in `STATUSES` (`admin.js`): Nou, Fără răspuns, De sunat din nou, Interesat, Neinteresat, Client.
 - Auth: `/admin/login` password form (no username), password = secret `ADMIN_PASSWORD` (`npx wrangler secret put ADMIN_PASSWORD`). Success sets a 1-year `HttpOnly; Secure` cookie `admin`; other `/admin*` requests without it redirect to `/admin/login`. Wrong password -> 401. Changing the secret invalidates all sessions.
 - Local dev: `printf 'ADMIN_PASSWORD=pw\n' > .dev.vars` (gitignored), then `npx wrangler dev --local-protocol https` (worker redirects http -> https).
-- Live test lead: submit the form, then delete it from `/admin`; direct insert: `npx wrangler d1 execute taxedrum --remote --command "INSERT INTO leads (created, name, phone) VALUES ('2026-01-01T00:00:00Z', 'test', '0700000000')"`.
+- Live test lead: submit the form, then delete it from `/admin`; direct insert: `npx wrangler d1 execute taxedrum-eu --remote --command "INSERT INTO leads (created, name, phone) VALUES ('2026-01-01T00:00:00Z', 'test', '0700000000')"`.
+
+## Email
+
+- `@taxedrum.com` inbound mail uses Cloudflare Email Routing -> Gmail; outbound mail uses Resend SMTP (`eu-west-1`, `smtp.resend.com:465`, user `resend`) via Gmail "Send mail as". Full setup details live in `../AGENTS.md`.
+- Never commit Resend API keys. If `worker.js` ever sends automated email, store the key via `npx wrangler secret put RESEND_API_KEY` (and gitignored `.dev.vars` locally).
