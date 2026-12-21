@@ -13,11 +13,11 @@
 - `style.css`: flat shared stylesheet (warm paper `#f5f5f2` header/hero/steps, white canvas `#ffffff` services/contact/legal, solid matte navy `#0f1f33` footer, cobalt `#005293`, self-hosted `Barlow` display font, form error states).
 - `logo.svg` / `favicon.svg`: locked tilted cobalt OBU pass monogram (`05-cobalt-pass`).
 - `fonts/`: self-hosted SIL OFL `Barlow-SemiBold.woff2` and `Barlow-Bold.woff2` (full Romanian comma-below glyphs).
-- `img/`: paper-normalized lossless WebP editorial cartoons (`hero-truck.webp`, `spot-routes.webp`, `spot-compare.webp`, `spot-barrier.webp`) blended via `mix-blend-mode: multiply`.
+- `img/`: paper-normalized lossless WebP editorial cartoons (`hero-truck.webp`, `spot-routes.webp`, `spot-compare.webp`, `spot-barrier.webp`) blended via `mix-blend-mode: multiply`, plus self-hosted `anpc-sal.svg`.
 - `index.html`, `merci.html`, `404.html`, `confidentialitate.html`, `termeni.html`: landing page + form, thank-you page, not-found page, privacy policy, terms.
 - `migrations/`: D1 SQL migrations.
 - `.assetsignore`: excludes worker code, migrations and docs from being served (`validation.js` stays served for `form.js`).
-- `../legal.md`: pending company details and Romanian compliance checklist (outside `site/`).
+- `../legal.md`: verified company details, completed compliance checklist, and future triggers (outside `site/`).
 
 ## Design & copy rules
 
@@ -28,7 +28,7 @@
 
 ## Leads (D1)
 
-- Database `taxedrum-eu` (`--jurisdiction eu`), binding `DB` (`wrangler.jsonc`); table `leads` created by `migrations/0001_leads.sql`.
+- Database `taxedrum-eu` (`--jurisdiction eu`), binding `DB` (`wrangler.jsonc`); table `leads` created by `migrations/0001_leads.sql` and extended with `contact_method` by `migrations/0002_contact_method.sql`.
 - Columns: `id`, `created`, `name`, `phone`, `email`, `contact_method`, `availability`, `message`, `source`, `status`, `notes`.
 - `POST /api/lead` takes required `name`, `phone_prefix` (default `+40`), `phone`, `email`, `contact_method` (`Telefon`, `Mesaje`, `Email`), `consent=1`; optional `availability` (saved only when `contact_method=Telefon`), `message`; honeypot `website`. Validated via `validation.js`, phone stored normalized as E.164. With `Accept: application/json`: `200` `{ ok: true, redirect: "/merci" }`, bad input `400` `{ ok: false, message, errors }`, DB error `503` `{ ok: false, message }`. Without it: bad input -> `303 /?eroare=1#contact`, DB error -> `303 /?eroare=2#contact`, success -> `303 /merci`. Other methods -> `405`.
 - `source` = UTM/gclid/fbclid params from the `Referer` header.
