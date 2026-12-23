@@ -1,3 +1,11 @@
+import {
+  sameString,
+  MAX_CSV_BYTES,
+  normalizeMetaLead,
+  insertMetaLead,
+  parseMetaCsv,
+} from "./meta-leads.js";
+
 const STATUSES = ["Nou", "Fără răspuns", "De sunat din nou", "Interesat", "Neinteresat", "Client"];
 
 const CSS = `
@@ -226,6 +234,14 @@ button.danger:hover {
   font-size: 0.94rem;
 }
 p.empty { color: var(--muted); margin: 0 0 0.75rem; }
+.import-box {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+.import-box h2 { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.35rem; }
+.import-hint { color: var(--muted); font-size: 0.9rem; margin: 0 0 0.75rem; }
+.import-box input[type="file"] { padding: 0.45rem; font-size: 0.94rem; }
 `;
 
 function esc(value) {
@@ -268,20 +284,6 @@ function redirect(path) {
   return new Response(null, { status: 303, headers: { Location: path } });
 }
 
-function sameString(a, b) {
-  const x = new TextEncoder().encode(a);
-  const y = new TextEncoder().encode(b);
-  let diff = x.length ^ y.length;
-  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
-  return diff === 0;
-}
-
-async function sessionToken(env) {
-  const data = new TextEncoder().encode("taxedrum-admin:" + env.ADMIN_PASSWORD);
-  const hash = await crypto.subtle.digest("SHA-256", data);
-  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
 function cookieValue(request, name) {
   for (const part of (request.headers.get("cookie") ?? "").split(";")) {
     const [key, ...value] = part.trim().split("=");
@@ -294,6 +296,12 @@ async function authorized(request, env) {
   if (!env.ADMIN_PASSWORD) return false;
   const token = cookieValue(request, "admin");
   return token !== "" && sameString(token, await sessionToken(env));
+}
+
+async function sessionToken(env) {
+  const data = new TextEncoder().encode("taxedrum-admin:" + env.ADMIN_PASSWORD);
+  const hash = await crypto.subtle.digest("SHA-256", data);
+  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 function loginPage(error, status = error ? 401 : 200) {
@@ -337,6 +345,9 @@ async function listPage(env, url) {
   const rawStatus = url.searchParams.get("status") ?? "";
   const activeStatus = STATUSES.includes(rawStatus) ? rawStatus : "";
   const deleted = url.searchParams.get("deleted") === "1";
+  const importedRaw = url.searchParams.get("imported");
+  const skippedRaw = url.searchParams.get("skipped");
+  const importError = url.searchParams.get("import_error") ?? "";
 
   const { results: countRows } = await env.DB.prepare(
     "SELECT status, COUNT(*) AS count FROM leads GROUP BY status"
@@ -358,7 +369,31 @@ async function listPage(env, url) {
       );
   const { results } = await query.all();
 
-  const notice = deleted ? `<p class="notice" role="status">Leadul a fost șters.</p>` : "";
+  let notice = deleted ? `<p class="notice" role="status">Leadul a fost șters.</p>` : "";
+  if (importedRaw !== null) {
+    const imported = Math.max(0, Number(importedRaw) || 0);
+    const skipped = Math.max(0, Number(skippedRaw) || 0);
+    const suffix = skipped > 0 ? ` (${skipped} duplicate sau goale sărite)` : "";
+    notice += `<p class="notice" role="status">Import finalizat: ${imported} leaduri noi${suffix}.</p>`;
+  } else if (importError === "empty") {
+    notice += `<p class="error" role="alert">Selectează un fișier CSV nevid.</p>`;
+  } else if (importError === "size") {
+    notice += `<p class="error" role="alert">Fișierul CSV depășește limita de 2 MB.</p>`;
+  } else if (importError === "read") {
+    notice += `<p class="error" role="alert">Nu am putut citi fișierul CSV încărcat.</p>`;
+  }
+
+  // Backup importer for UTF-8 CSV files downloaded from Facebook Leads Center.
+  const importSection = `<section class="import-box" aria-labelledby="import-title">
+<h2 id="import-title">Importă CSV Facebook</h2>
+<p class="import-hint">Încarcă exportul CSV (UTF-8) din Meta Leads Center. Duplicatele sunt sărite automat.</p>
+<form method="post" action="/admin/import" enctype="multipart/form-data">
+<label for="csv">Fișier CSV</label>
+<input id="csv" name="csv" type="file" accept=".csv,text/csv" required>
+<button type="submit">Importă leaduri</button>
+</form>
+</section>`;
+
   const allCurrent = activeStatus === "" ? ` aria-current="page"` : "";
   const filterLinks = [
     `<a href="/admin"${allCurrent}>Toate (${totalCount})</a>`,
@@ -376,7 +411,7 @@ async function listPage(env, url) {
         ? `<p class="empty">Niciun lead încă. Solicitările trimise prin formularul de pe site apar aici.</p><p><a class="back-link" href="/">Deschide pagina principală</a></p>`
         : `<p class="empty">Niciun lead cu statusul „${esc(activeStatus)}”.</p><p><a class="back-link" href="/admin">Vezi toate leadurile</a></p>`;
     return html(
-      page("Leaduri | Admin Taxedrum", `<h1>Leaduri</h1>${notice}${filters}${emptyBody}`, {
+      page("Leaduri | Admin Taxedrum", `<h1>Leaduri</h1>${notice}${filters}${emptyBody}${importSection}`, {
         authenticated: true,
       })
     );
@@ -397,7 +432,7 @@ async function listPage(env, url) {
     })
     .join("");
   return html(
-    page("Leaduri | Admin Taxedrum", `<h1>Leaduri</h1>${notice}${filters}<ul class="leads">${items}</ul>`, {
+    page("Leaduri | Admin Taxedrum", `<h1>Leaduri</h1>${notice}${filters}<ul class="leads">${items}</ul>${importSection}`, {
       authenticated: true,
     })
   );
@@ -490,6 +525,48 @@ export async function handleAdmin(request, env) {
     }
 
     if (url.pathname === "/admin" && request.method === "GET") return await listPage(env, url);
+
+    if (url.pathname === "/admin/import") {
+      if (request.method !== "POST") {
+        return new Response("Method Not Allowed", { status: 405, headers: { Allow: "POST" } });
+      }
+      let form;
+      try {
+        form = await request.formData();
+      } catch {
+        return redirect("/admin?import_error=read");
+      }
+      const file = form.get("csv");
+      if (!file || typeof file === "string") {
+        return redirect("/admin?import_error=empty");
+      }
+      if (file.size === 0) return redirect("/admin?import_error=empty");
+      if (file.size > MAX_CSV_BYTES) return redirect("/admin?import_error=size");
+
+      let text;
+      try {
+        text = await file.text();
+      } catch {
+        return redirect("/admin?import_error=read");
+      }
+
+      const rows = parseMetaCsv(text);
+      if (!rows.length) return redirect("/admin?import_error=empty");
+
+      let imported = 0;
+      let skipped = 0;
+      for (const row of rows) {
+        const lead = normalizeMetaLead(row);
+        if (!lead) {
+          skipped++;
+          continue;
+        }
+        const res = await insertMetaLead(env.DB, lead);
+        if (res.inserted) imported++;
+        else skipped++;
+      }
+      return redirect(`/admin?imported=${imported}&skipped=${skipped}`);
+    }
 
     if (url.pathname === "/admin/lead") {
       if (request.method === "GET") {

@@ -6,8 +6,9 @@
 
 ## Files
 
-- `worker.js`: HTTPS and `www` -> apex redirect, HSTS, `X-Content-Type-Options: nosniff`, `POST /api/lead` -> D1 insert, `/api/*` 404 JSON, `/admin*` -> `admin.js`, else static assets (`not_found_handling: "404-page"`).
-- `admin.js`: server-rendered dashboard (no framework, no build step).
+- `worker.js`: HTTPS and `www` -> apex redirect, HSTS, `X-Content-Type-Options: nosniff`, `POST /api/lead` and `POST /api/meta-lead` -> D1 insert, `/api/*` 404 JSON, `/admin*` -> `admin.js`, else static assets (`not_found_handling: "404-page"`).
+- `admin.js`: server-rendered dashboard (no framework, no build step) with Facebook CSV backup importer at `/admin/import`.
+- `meta-leads.js`: shared Facebook Instant Form normalizer, CSV parser, constant-time compare, and duplicate-safe D1 insert helper (used by `worker.js` and `admin.js`, excluded from public assets).
 - `validation.js`: shared ES module (used by `worker.js` and `form.js`) for phone prefix normalization, email/lead checks, and Romanian error messages.
 - `form.js`: progressive form controller (inline red errors, prefix auto-sync, JSON fetch keeping values on error).
 - `style.css`: flat shared stylesheet (warm paper `#f5f5f2` header/hero/steps, white canvas `#ffffff` services/contact/legal, solid matte navy `#0f1f33` footer, cobalt `#005293`, self-hosted `Barlow` display font, form error states).
@@ -28,8 +29,10 @@
 
 ## Leads (D1)
 
-- Database `taxedrum-eu` (`--jurisdiction eu`), binding `DB` (`wrangler.jsonc`); table `leads` created by `migrations/0001_leads.sql` and extended with `contact_method` by `migrations/0002_contact_method.sql`.
-- Columns: `id`, `created`, `name`, `phone`, `email`, `contact_method`, `availability`, `message`, `source`, `status`, `notes`.
+- Database `taxedrum-eu` (`--jurisdiction eu`), binding `DB` (`wrangler.jsonc`); table `leads` created by `migrations/0001_leads.sql`, extended with `contact_method` by `0002_contact_method.sql`, and extended with nullable unique `external_id` by `0003_external_id.sql`.
+- Columns: `id`, `created`, `name`, `phone`, `email`, `contact_method`, `availability`, `message`, `source`, `status`, `notes`, `external_id`.
+- `POST /api/meta-lead`: Make.com (EU) webhook endpoint guarded by `X-Meta-Lead-Secret` matching secret `META_LEAD_SECRET` (`npx wrangler secret put META_LEAD_SECRET`). Uses `meta-leads.js` (`INSERT OR IGNORE` on `external_id = "meta:<lead_id>"`), returns `200` on duplicates so Make retries succeed.
+- `POST /admin/import`: authenticated CSV upload backup (max 2 MB, 1,000 rows) parsing Meta Leads Center UTF-8 CSV exports through the same `meta-leads.js` pipeline.
 - `POST /api/lead` takes required `name`, `phone_prefix` (default `+40`), `phone`, `email`, `contact_method` (`Telefon`, `Mesaje`, `Email`), `consent=1`; optional `availability` (saved only when `contact_method=Telefon`), `message`; honeypot `website`. Validated via `validation.js`, phone stored normalized as E.164. With `Accept: application/json`: `200` `{ ok: true, redirect: "/merci" }`, bad input `400` `{ ok: false, message, errors }`, DB error `503` `{ ok: false, message }`. Without it: bad input -> `303 /?eroare=1#contact`, DB error -> `303 /?eroare=2#contact`, success -> `303 /merci`. Other methods -> `405`.
 - `source` = UTM/gclid/fbclid params from the `Referer` header.
 - Schema change: add `migrations/NNNN_name.sql`, then `npx wrangler d1 migrations apply taxedrum-eu --local` and again with `--remote`.

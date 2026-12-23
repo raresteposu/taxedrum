@@ -1,5 +1,6 @@
 import { handleAdmin } from "./admin.js";
 import { validateLead, MAX } from "./validation.js";
+import { sameString, normalizeMetaLead, insertMetaLead } from "./meta-leads.js";
 
 const SOURCE_KEYS = ["utm_source", "utm_medium", "utm_campaign", "gclid", "fbclid"];
 
@@ -23,6 +24,12 @@ export default {
         return new Response("Method Not Allowed", { status: 405, headers: { Allow: "POST" } });
       }
       return handleLead(request, env);
+    }
+    if (url.pathname === "/api/meta-lead") {
+      if (request.method !== "POST") {
+        return json({ ok: false, message: "Metoda nu este permisă." }, 405, { Allow: "POST" });
+      }
+      return handleMetaLead(request, env);
     }
     if (url.pathname.startsWith("/api/")) {
       return json({ ok: false, message: "Ruta nu există." }, 404);
@@ -140,4 +147,56 @@ async function handleLead(request, env) {
   }
 
   return succeed();
+}
+
+// Webhook endpoint for Facebook Instant Form leads sent by Make.com (EU server).
+// Protected by header "X-Meta-Lead-Secret" matching the Cloudflare secret META_LEAD_SECRET.
+//
+// Make.com HTTP module JSON body template:
+// {
+//   "lead_id": "{{1.lead_id}}",
+//   "created_time": "{{1.created_time}}",
+//   "ad_name": "{{1.ad_name}}",
+//   "platform": "facebook",
+//   "full_name": "{{1.full_name}}",
+//   "phone_number": "{{1.phone_number}}",
+//   "email": "{{1.email}}",
+//   "vehicle_type": "{{1.ce_vehicule_ai}}",
+//   "fleet_size": "{{1.cate_vehicule_ai_in_flota}}",
+//   "routes": "{{1.pe_ce_rute_mergi}}",
+//   "contact_method": "{{1.cum_doresti_sa_fii_contactat}}",
+//   "availability": "{{1.cand_te_putem_suna}}"
+// }
+async function handleMetaLead(request, env) {
+  const secret = env.META_LEAD_SECRET ?? "";
+  const provided = request.headers.get("x-meta-lead-secret") ?? "";
+  if (!secret || !sameString(provided, secret)) {
+    return json({ ok: false, message: "Autorizare invalidă." }, 401);
+  }
+
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ ok: false, message: "Corp JSON invalid." }, 400);
+  }
+
+  const lead = normalizeMetaLead(payload);
+  if (!lead) {
+    return json({ ok: false, message: "Lipsesc datele de contact." }, 400);
+  }
+
+  if (!env.DB) {
+    console.error("Meta lead insert failed: missing DB binding");
+    return json({ ok: false, message: "Baza de date nu este disponibilă." }, 503);
+  }
+
+  try {
+    const result = await insertMetaLead(env.DB, lead);
+    // Return 200 on duplicates too so Make.com treats retries as succeeded.
+    return json({ ok: true, id: result.id, duplicate: result.duplicate }, 200);
+  } catch (err) {
+    console.error("Meta lead insert failed:", err);
+    return json({ ok: false, message: "Nu am putut salva leadul." }, 503);
+  }
 }

@@ -16,4 +16,5 @@ wrangler.jsonc
 .gitignore
 worker.js
 admin.js
+meta-leads.js
 migrations
